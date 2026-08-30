@@ -14,6 +14,7 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { mergeGuestCart } from "@/server/cart";
+import type { FormState } from "@/lib/form-state";
 import {
   changePasswordSchema,
   fieldErrors,
@@ -23,16 +24,6 @@ import {
   registerSchema,
   resetPasswordSchema,
 } from "@/lib/validation";
-
-export type FormState = {
-  ok: boolean;
-  message?: string;
-  errors?: Record<string, string>;
-  /** Set by flows that hand something back to the UI (e.g. a reset link). */
-  data?: Record<string, string>;
-};
-
-export const emptyFormState: FormState = { ok: false };
 
 /** Only same-origin, absolute-path redirects are honoured. */
 function safeRedirect(value: FormDataEntryValue | null, fallback: string): string {

@@ -156,15 +156,8 @@ export async function getAllProductSlugs() {
 // Listing: search, filter, sort, paginate
 // ---------------------------------------------------------------------------
 
-export const SORT_OPTIONS = [
-  { value: "newest", label: "Newest" },
-  { value: "price-asc", label: "Price: Low to High" },
-  { value: "price-desc", label: "Price: High to Low" },
-  { value: "popular", label: "Most Popular" },
-  { value: "featured", label: "Featured" },
-] as const;
-
-export type SortValue = (typeof SORT_OPTIONS)[number]["value"];
+export { SORT_OPTIONS, isSortValue, type SortValue } from "@/server/products.shared";
+import type { SortValue } from "@/server/products.shared";
 
 export type ProductQuery = {
   /** Top-level category slug, e.g. "women". */
@@ -390,4 +383,17 @@ export async function searchSuggestions(term: string, limit = 6) {
     image: r.images[0]?.url ?? null,
     category: r.category.name,
   }));
+}
+
+/** Product cards for a specific set of ids, preserving the requested order. */
+export async function getProductCardsByIds(ids: string[]): Promise<ProductCardData[]> {
+  if (ids.length === 0) return [];
+
+  const rows = await prisma.product.findMany({
+    where: { id: { in: ids }, status: "ACTIVE" },
+    select: cardSelect,
+  });
+
+  const byId = new Map(rows.map((row) => [row.id, toCard(row)]));
+  return ids.map((id) => byId.get(id)).filter((card): card is ProductCardData => !!card);
 }

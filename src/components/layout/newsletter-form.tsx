@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { Check } from "lucide-react";
 import { subscribeAction } from "@/app/actions/site";
-import { emptyFormState } from "@/app/actions/auth";
+import { emptyFormState } from "@/lib/form-state";
 
 export function NewsletterForm() {
   const [state, action, pending] = useActionState(subscribeAction, emptyFormState);

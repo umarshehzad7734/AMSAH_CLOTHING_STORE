@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { contactSchema, fieldErrors, newsletterSchema } from "@/lib/validation";
-import type { FormState } from "@/app/actions/auth";
+import type { FormState } from "@/lib/form-state";
 
 export async function subscribeAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = newsletterSchema.safeParse({ email: formData.get("email") });
