@@ -15,6 +15,12 @@ function record(name, ok, detail = "") {
   if (!ok) failures++;
 }
 
+/** Routes stream behind a loading skeleton, so wait for real content. */
+async function gotoAndSettle(page, path) {
+  await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+}
+
 const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await context.newPage();
@@ -29,6 +35,7 @@ try {
 
   await page.getByRole("link", { name: "Women", exact: true }).first().click();
   await page.waitForURL("**/collections/women**");
+  await page.locator("article").first().waitFor({ timeout: 20000 }).catch(() => {});
   const womenCount = await page.locator("article").count();
   record("Women collection lists products", womenCount > 0, `${womenCount} cards`);
 
@@ -44,16 +51,16 @@ try {
   record("Sort updates the URL", page.url().includes("sort=price-asc"));
 
   // --- Search -------------------------------------------------------------
-  await page.goto(`${BASE}/search?q=kurti`, { waitUntil: "domcontentloaded" });
+  await gotoAndSettle(page, "/search?q=kurti");
   const searchCount = await page.locator("article").count();
   record("Search returns results", searchCount > 0, `${searchCount} results`);
 
-  await page.goto(`${BASE}/search?q=zzzznotathing`, { waitUntil: "domcontentloaded" });
+  await gotoAndSettle(page, "/search?q=zzzznotathing");
   const emptyShown = await page.getByText(/No products match/i).isVisible();
   record("Search shows an empty state", emptyShown);
 
   // --- Product page + add to cart -----------------------------------------
-  await page.goto(`${BASE}/products/areej-stitched-kurta-set`, { waitUntil: "domcontentloaded" });
+  await gotoAndSettle(page, "/products/areej-stitched-kurta-set");
   record("Product page loads", await page.getByRole("heading", { level: 1 }).isVisible());
 
   // Adding without a size should be blocked by validation.
@@ -85,12 +92,12 @@ try {
   record("Quantity change updates the bag", /2 items/.test(badge2 ?? ""), badge2 ?? "");
 
   // --- Cart page ----------------------------------------------------------
-  await page.goto(`${BASE}/cart`, { waitUntil: "domcontentloaded" });
+  await gotoAndSettle(page, "/cart");
   const cartHasItem = await page.getByText(/Areej Stitched Kurta Set/i).first().isVisible();
   record("Cart page shows the item", cartHasItem);
 
   // --- Wishlist (guest) ---------------------------------------------------
-  await page.goto(`${BASE}/products/sahar-printed-kurti`, { waitUntil: "domcontentloaded" });
+  await gotoAndSettle(page, "/products/sahar-printed-kurti");
   await page.getByRole("button", { name: /Save to wishlist/i }).first().click();
   await page.waitForTimeout(900);
   const wishBadge = await page.locator('a[aria-label*="Wishlist"]').getAttribute("aria-label");
