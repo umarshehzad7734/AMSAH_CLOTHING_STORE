@@ -16,40 +16,53 @@
     </pattern>
   </defs>
   <rect width="900" height="1200" fill="url(#g-m-amalcottonfrock-1)"/>
-  <g>
+  <g stroke-linejoin="round">
     <path d="
-    M 279 228
-    C 180 288,
-      162 600,
-      180 1032
-    Q 450 1074, 720 1032
-    C 738 600,
-      720 288,
-      621 228
-    Q 450 318, 279 228 Z" fill="#EDE4DA"/>
+    M 396 240
+    L 270 240
+    L 193.5 564
+    L 256.5 564
+    L 283.5 516
+    L 211.5 1056
+    Q 450 1092, 688.5 1056
+    L 616.5 516
+    L 643.5 564
+    L 706.5 564
+    L 630 240
+    L 504 240
+    Q 450 294, 396 240
+    Z" fill="#EDE4DA"/>
     <path d="
-    M 279 228
-    C 180 288,
-      162 600,
-      180 1032
-    Q 450 1074, 720 1032
-    C 738 600,
-      720 288,
-      621 228
-    Q 450 318, 279 228 Z" fill="url(#m-amalcottonfrock-1)"/>
+    M 396 240
+    L 270 240
+    L 193.5 564
+    L 256.5 564
+    L 283.5 516
+    L 211.5 1056
+    Q 450 1092, 688.5 1056
+    L 616.5 516
+    L 643.5 564
+    L 706.5 564
+    L 630 240
+    L 504 240
+    Q 450 294, 396 240
+    Z" fill="url(#m-amalcottonfrock-1)"/>
     <path d="
-    M 279 228
-    C 180 288,
-      162 600,
-      180 1032
-    Q 450 1074, 720 1032
-    C 738 600,
-      720 288,
-      621 228
-    Q 450 318, 279 228 Z" fill="none" stroke="#B39C86" stroke-width="1.6" opacity="0.55"/>
-    <path d="M 378.18 261.6
-             Q 450 330, 521.8199999999999 261.6"
-          fill="none" stroke="#B39C86" stroke-width="1.6" opacity="0.55"/>
+    M 396 240
+    L 270 240
+    L 193.5 564
+    L 256.5 564
+    L 283.5 516
+    L 211.5 1056
+    Q 450 1092, 688.5 1056
+    L 616.5 516
+    L 643.5 564
+    L 706.5 564
+    L 630 240
+    L 504 240
+    Q 450 294, 396 240
+    Z" fill="none" stroke="#B39C86" stroke-width="2" opacity="0.6"/>
+    <path d="M 450 294 L 450 504" fill="none" stroke="#B39C86" stroke-width="1.4" opacity="0.35"/>
   </g>
   <g font-family="Jost, Helvetica, Arial, sans-serif" text-anchor="middle" fill="#5B5551">
     <text x="450" y="1134" font-size="19" letter-spacing="4.5" opacity="0.8">AMSAH</text>

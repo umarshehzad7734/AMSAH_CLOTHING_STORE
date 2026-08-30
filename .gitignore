@@ -48,3 +48,6 @@ next-env.d.ts
 .env
 .env.local
 .env*.local
+
+# Auto-generated agent rule files (disabled via next.config.ts)
+AGENTS.md

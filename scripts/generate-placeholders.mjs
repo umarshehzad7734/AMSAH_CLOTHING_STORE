@@ -144,23 +144,40 @@ function productImage({ slug, label, index = 0, w = 900, h = 1200 }) {
   const gid = `g-${pid}`;
   const motif = motifs[motifName](pid, sw.ink);
 
-  // A simple, abstract garment shape — read as clothing without pretending to
-  // be a photograph of a real AMSAH product.
+  // An abstract kurta silhouette: neckline, shoulders, sleeves and a flared
+  // hem. Enough to read as clothing without imitating a real photograph.
   const cx = w / 2;
-  const shoulder = h * 0.19;
-  const hemY = h * 0.86;
-  const halfShoulder = w * 0.19;
-  const halfHem = w * 0.3;
+  const shoulderY = h * 0.2;
+  const cuffY = h * 0.47;
+  const underarmY = h * 0.43;
+  const hemY = h * 0.88;
+
+  const neckHalf = w * 0.06;
+  const neckDepth = h * 0.045;
+  const shoulderHalf = w * 0.2;
+  const sleeveOuterHalf = w * 0.285;
+  const sleeveInnerHalf = w * 0.215;
+  const bodyHalf = w * 0.185;
+  const hemHalf = w * 0.265;
+
   const silhouette = `
-    M ${cx - halfShoulder} ${shoulder}
-    C ${cx - halfShoulder - w * 0.11} ${shoulder + h * 0.05},
-      ${cx - halfHem - w * 0.02} ${h * 0.5},
-      ${cx - halfHem} ${hemY}
-    Q ${cx} ${hemY + h * 0.035}, ${cx + halfHem} ${hemY}
-    C ${cx + halfHem + w * 0.02} ${h * 0.5},
-      ${cx + halfShoulder + w * 0.11} ${shoulder + h * 0.05},
-      ${cx + halfShoulder} ${shoulder}
-    Q ${cx} ${shoulder + h * 0.075}, ${cx - halfShoulder} ${shoulder} Z`;
+    M ${cx - neckHalf} ${shoulderY}
+    L ${cx - shoulderHalf} ${shoulderY}
+    L ${cx - sleeveOuterHalf} ${cuffY}
+    L ${cx - sleeveInnerHalf} ${cuffY}
+    L ${cx - bodyHalf} ${underarmY}
+    L ${cx - hemHalf} ${hemY}
+    Q ${cx} ${hemY + h * 0.03}, ${cx + hemHalf} ${hemY}
+    L ${cx + bodyHalf} ${underarmY}
+    L ${cx + sleeveInnerHalf} ${cuffY}
+    L ${cx + sleeveOuterHalf} ${cuffY}
+    L ${cx + shoulderHalf} ${shoulderY}
+    L ${cx + neckHalf} ${shoulderY}
+    Q ${cx} ${shoulderY + neckDepth}, ${cx - neckHalf} ${shoulderY}
+    Z`;
+
+  // A centre placket line, drawn separately so it sits on top of the motif.
+  const placket = `M ${cx} ${shoulderY + neckDepth} L ${cx} ${h * 0.42}`;
 
   return `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label} — placeholder image">
@@ -172,13 +189,11 @@ function productImage({ slug, label, index = 0, w = 900, h = 1200 }) {
     ${motif}
   </defs>
   <rect width="${w}" height="${h}" fill="url(#${gid})"/>
-  <g>
+  <g stroke-linejoin="round">
     <path d="${silhouette}" fill="${sw.bg}"/>
     ${motif ? `<path d="${silhouette}" fill="url(#${pid})"/>` : ""}
-    <path d="${silhouette}" fill="none" stroke="${sw.ink}" stroke-width="1.6" opacity="0.55"/>
-    <path d="M ${cx - halfShoulder * 0.42} ${shoulder + h * 0.028}
-             Q ${cx} ${shoulder + h * 0.085}, ${cx + halfShoulder * 0.42} ${shoulder + h * 0.028}"
-          fill="none" stroke="${sw.ink}" stroke-width="1.6" opacity="0.55"/>
+    <path d="${silhouette}" fill="none" stroke="${sw.ink}" stroke-width="2" opacity="0.6"/>
+    <path d="${placket}" fill="none" stroke="${sw.ink}" stroke-width="1.4" opacity="0.35"/>
   </g>
   <g font-family="Jost, Helvetica, Arial, sans-serif" text-anchor="middle" fill="${P.charcoal}">
     <text x="${cx}" y="${h * 0.945}" font-size="19" letter-spacing="4.5" opacity="0.8">AMSAH</text>
@@ -187,8 +202,14 @@ function productImage({ slug, label, index = 0, w = 900, h = 1200 }) {
 </svg>`;
 }
 
-/** Wide editorial banner / category tile. */
-function bannerImage({ slug, title, kicker, w = 1920, h = 1080, tone = "light" }) {
+/**
+ * Wide editorial banner / category tile.
+ *
+ * Deliberately text-free apart from a small caption: these sit underneath
+ * overlaid headings and buttons, exactly where real photography will go, so
+ * baked-in titles would collide with the page copy.
+ */
+function bannerImage({ slug, w = 1920, h = 1080, tone = "light" }) {
   const seed = hash(slug);
   const sw = swatches[seed % swatches.length];
   const motifName = motifNames[(seed >> 5) % motifNames.length];
@@ -196,32 +217,26 @@ function bannerImage({ slug, title, kicker, w = 1920, h = 1080, tone = "light" }
   const gid = `bg-${pid}`;
   const motif = motifs[motifName](pid, sw.ink) || motifs.weave(pid, sw.ink);
   const dark = tone === "dark";
-  const text = dark ? P.ivory : P.espresso;
+  const caption = dark ? P.ivory : P.charcoal;
 
   return `
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${title} — placeholder banner">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Placeholder banner">
   <defs>
     <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="${dark ? P.espresso : sw.bg}"/>
-      <stop offset="100%" stop-color="${dark ? "#241E1C" : P.ivory}"/>
+      <stop offset="0%" stop-color="${dark ? "#4A403C" : sw.bg}"/>
+      <stop offset="100%" stop-color="${dark ? "#241E1C" : P.ivoryDeep}"/>
     </linearGradient>
-    ${motif}
   </defs>
   <rect width="${w}" height="${h}" fill="url(#${gid})"/>
-  <rect width="${w}" height="${h}" fill="url(#${pid})" opacity="${dark ? 0.25 : 0.5}"/>
-  <g opacity="${dark ? 0.14 : 0.22}" fill="none" stroke="${dark ? P.ivory : sw.ink}" stroke-width="2">
-    <circle cx="${w * 0.78}" cy="${h * 0.32}" r="${h * 0.3}"/>
-    <circle cx="${w * 0.78}" cy="${h * 0.32}" r="${h * 0.2}"/>
-    <circle cx="${w * 0.2}" cy="${h * 0.78}" r="${h * 0.16}"/>
+  ${motif ? `<defs>${motif}</defs><rect width="${w}" height="${h}" fill="url(#${pid})" opacity="${dark ? 0.2 : 0.45}"/>` : ""}
+  <g opacity="${dark ? 0.13 : 0.2}" fill="none" stroke="${dark ? P.ivory : sw.ink}" stroke-width="2">
+    <circle cx="${w * 0.76}" cy="${h * 0.3}" r="${h * 0.3}"/>
+    <circle cx="${w * 0.76}" cy="${h * 0.3}" r="${h * 0.19}"/>
+    <circle cx="${w * 0.18}" cy="${h * 0.8}" r="${h * 0.15}"/>
   </g>
-  <g text-anchor="middle" fill="${text}">
-    <text x="${w / 2}" y="${h * 0.47}" font-family="Jost, Helvetica, Arial, sans-serif"
-      font-size="${h * 0.026}" letter-spacing="${h * 0.011}" opacity="0.75">${kicker}</text>
-    <text x="${w / 2}" y="${h * 0.58}" font-family="Cormorant Garamond, Georgia, serif"
-      font-size="${h * 0.095}" letter-spacing="${h * 0.006}">${title}</text>
-    <text x="${w / 2}" y="${h * 0.94}" font-family="Jost, Helvetica, Arial, sans-serif"
-      font-size="${h * 0.018}" letter-spacing="${h * 0.005}" opacity="0.5">PLACEHOLDER IMAGE</text>
-  </g>
+  <text x="${w / 2}" y="${h * 0.955}" text-anchor="middle" fill="${caption}"
+    font-family="Jost, Helvetica, Arial, sans-serif"
+    font-size="${Math.max(11, h * 0.016)}" letter-spacing="${Math.max(3, h * 0.005)}" opacity="0.45">PLACEHOLDER IMAGE</text>
 </svg>`;
 }
 
@@ -255,10 +270,26 @@ const banners = [
   { slug: "editorial-craft", title: "Made With Care", kicker: "OUR CRAFT", w: 1600, h: 1100 },
   { slug: "editorial-fabric", title: "Fabric First", kicker: "THE DETAIL", w: 1200, h: 1500 },
   { slug: "about-story", title: "Our Story", kicker: "ABOUT AMSAH", w: 1600, h: 900 },
-  { slug: "og-default", title: "AMSAH", kicker: "CLOTHING STORE", w: 1200, h: 630, tone: "dark" },
 ];
 
 for (const b of banners) write(`banners/${b.slug}.svg`, bannerImage(b));
+
+// The social sharing card is the one banner that should carry the wordmark —
+// it is never used as a background behind page copy.
+write(
+  "banners/og-default.svg",
+  `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="AMSAH Clothing Store">
+  <rect width="1200" height="630" fill="${P.espresso}"/>
+  ${motifs.floral("og-motif", P.ivory)}
+  <rect width="1200" height="630" fill="url(#og-motif)" opacity="0.16"/>
+  <g text-anchor="middle" fill="${P.ivory}">
+    <text x="600" y="315" font-family="Cormorant Garamond, Georgia, serif" font-size="86" letter-spacing="22">AMSAH</text>
+    <text x="600" y="362" font-family="Jost, Helvetica, Arial, sans-serif" font-size="17" letter-spacing="11" opacity="0.7">CLOTHING STORE</text>
+    <text x="600" y="430" font-family="Jost, Helvetica, Arial, sans-serif" font-size="16" letter-spacing="3" opacity="0.55">WOMEN · GIRLS · BOYS · KIDS</text>
+  </g>
+</svg>`,
+);
 
 console.log(
   `Generated ${imageCount} product images, ${banners.length} banners and 3 logo files into public/.`,

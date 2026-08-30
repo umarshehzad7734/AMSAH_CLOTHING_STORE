@@ -10,7 +10,6 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client.js";
-// @ts-expect-error — plain JS data module shared with the image generator.
 import { seedCategories, seedProducts } from "../scripts/catalog.mjs";
 
 type SeedColor = { name: string; hex: string };
