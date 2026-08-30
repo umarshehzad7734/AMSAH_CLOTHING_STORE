@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200" role="img" aria-label="Ibrahim Occasion Kurta — placeholder image">
+  <defs>
+    <linearGradient id="g-m-ibrahimoccasionkurta-0" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1ECE4"/>
+    </linearGradient>
+    
+    <pattern id="m-ibrahimoccasionkurta-0" width="48" height="48" patternUnits="userSpaceOnUse">
+      <g stroke="#A29A8E" fill="none" stroke-width="1.2" opacity="0.4">
+        <rect x="8" y="8" width="14" height="14" transform="rotate(45 15 15)"/>
+        <rect x="32" y="32" width="14" height="14" transform="rotate(45 39 39)"/>
+        <circle cx="39" cy="9" r="2.4"/><circle cx="9" cy="39" r="2.4"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="900" height="1200" fill="url(#g-m-ibrahimoccasionkurta-0)"/>
+  <g>
+    <path d="
+    M 279 228
+    C 180 288,
+      162 600,
+      180 1032
+    Q 450 1074, 720 1032
+    C 738 600,
+      720 288,
+      621 228
+    Q 450 318, 279 228 Z" fill="#EAE7E1"/>
+    <path d="
+    M 279 228
+    C 180 288,
+      162 600,
+      180 1032
+    Q 450 1074, 720 1032
+    C 738 600,
+      720 288,
+      621 228
+    Q 450 318, 279 228 Z" fill="url(#m-ibrahimoccasionkurta-0)"/>
+    <path d="
+    M 279 228
+    C 180 288,
+      162 600,
+      180 1032
+    Q 450 1074, 720 1032
+    C 738 600,
+      720 288,
+      621 228
+    Q 450 318, 279 228 Z" fill="none" stroke="#A29A8E" stroke-width="1.6" opacity="0.55"/>
+    <path d="M 378.18 261.6
+             Q 450 330, 521.8199999999999 261.6"
+          fill="none" stroke="#A29A8E" stroke-width="1.6" opacity="0.55"/>
+  </g>
+  <g font-family="Jost, Helvetica, Arial, sans-serif" text-anchor="middle" fill="#5B5551">
+    <text x="450" y="1134" font-size="19" letter-spacing="4.5" opacity="0.8">AMSAH</text>
+    <text x="450" y="1166.3999999999999" font-size="13" letter-spacing="2.6" opacity="0.55">PLACEHOLDER IMAGE</text>
+  </g>
+</svg>

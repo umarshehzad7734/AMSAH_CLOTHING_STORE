@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200" role="img" aria-label="Sitara Printed Silk Dupatta — placeholder image">
+  <defs>
+    <linearGradient id="g-m-sitaraprintedsilkdupatta-2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1ECE4"/>
+    </linearGradient>
+    
+    <pattern id="m-sitaraprintedsilkdupatta-2" width="64" height="64" patternUnits="userSpaceOnUse">
+      <g stroke="#9A96AE" fill="none" stroke-width="1.1" opacity="0.42">
+        <circle cx="16" cy="16" r="4.5"/><circle cx="16" cy="16" r="1.4" fill="#9A96AE" stroke="none"/>
+        <path d="M16 21v9M12 26l4 3 4-3"/>
+        <circle cx="48" cy="44" r="4.5"/><circle cx="48" cy="44" r="1.4" fill="#9A96AE" stroke="none"/>
+        <path d="M48 49v9M44 54l4 3 4-3"/>
+        <path d="M40 12q6 6 12 0M6 46q6 6 12 0"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="900" height="1200" fill="url(#g-m-sitaraprintedsilkdupatta-2)"/>
+  <g>
+    <path d="
+    M 279 228
+    C 180 288,
+      162 600,
+      180 1032
+    Q 450 1074, 720 1032
+    C 738 600,
+      720 288,
+      621 228
+    Q 450 318, 279 228 Z" fill="#E6E4EC"/>
+    <path d="
+    M 279 228
+    C 180 288,
+      162 600,
+      180 1032
+    Q 450 1074, 720 1032
+    C 738 600,
+      720 288,
+      621 228
+    Q 450 318, 279 228 Z" fill="url(#m-sitaraprintedsilkdupatta-2)"/>
+    <path d="
+    M 279 228
+    C 180 288,
+      162 600,
+      180 1032
+    Q 450 1074, 720 1032
+    C 738 600,
+      720 288,
+      621 228
+    Q 450 318, 279 228 Z" fill="none" stroke="#9A96AE" stroke-width="1.6" opacity="0.55"/>
+    <path d="M 378.18 261.6
+             Q 450 330, 521.8199999999999 261.6"
+          fill="none" stroke="#9A96AE" stroke-width="1.6" opacity="0.55"/>
+  </g>
+  <g font-family="Jost, Helvetica, Arial, sans-serif" text-anchor="middle" fill="#5B5551">
+    <text x="450" y="1134" font-size="19" letter-spacing="4.5" opacity="0.8">AMSAH</text>
+    <text x="450" y="1166.3999999999999" font-size="13" letter-spacing="2.6" opacity="0.55">PLACEHOLDER IMAGE</text>
+  </g>
+</svg>
