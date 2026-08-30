@@ -14,7 +14,7 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { mergeGuestCart } from "@/server/cart";
-import type { FormState } from "@/lib/form-state";
+import { echoValues, type FormState } from "@/lib/form-state";
 import {
   changePasswordSchema,
   fieldErrors,
@@ -41,7 +41,8 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
     confirmPassword: formData.get("confirmPassword"),
   });
 
-  if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
+  const values = echoValues(formData);
+  if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error), values };
   const { name, email, phone, password } = parsed.data;
 
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
@@ -49,6 +50,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
     return {
       ok: false,
       errors: { email: "An account with this email already exists. Try signing in instead." },
+      values,
     };
   }
 
@@ -77,14 +79,19 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     email: formData.get("email"),
     password: formData.get("password"),
   });
-  if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
+  const values = echoValues(formData);
+  if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error), values };
 
   const { email, password } = parsed.data;
   const user = await prisma.user.findUnique({ where: { email } });
 
   // The same message for "no such user" and "wrong password" so the form
   // cannot be used to discover which email addresses have accounts.
-  const invalid: FormState = { ok: false, message: "That email and password combination is not correct." };
+  const invalid: FormState = {
+    ok: false,
+    message: "That email and password combination is not correct.",
+    values,
+  };
 
   if (!user) {
     // Spend roughly the same time as a real comparison would.
@@ -92,7 +99,11 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     return invalid;
   }
   if (!user.isActive) {
-    return { ok: false, message: "This account has been deactivated. Please contact us for help." };
+    return {
+      ok: false,
+      message: "This account has been deactivated. Please contact us for help.",
+      values,
+    };
   }
   if (!(await verifyPassword(password, user.passwordHash))) return invalid;
 
@@ -121,7 +132,9 @@ export async function logoutAction() {
  */
 export async function forgotPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = forgotPasswordSchema.safeParse({ email: formData.get("email") });
-  if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
+  if (!parsed.success) {
+    return { ok: false, errors: fieldErrors(parsed.error), values: echoValues(formData) };
+  }
 
   const user = await prisma.user.findUnique({
     where: { email: parsed.data.email },
@@ -196,7 +209,9 @@ export async function updateProfileAction(_prev: FormState, formData: FormData):
     name: formData.get("name"),
     phone: formData.get("phone") ?? "",
   });
-  if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
+  if (!parsed.success) {
+    return { ok: false, errors: fieldErrors(parsed.error), values: echoValues(formData) };
+  }
 
   await prisma.user.update({
     where: { id: user.id },
@@ -206,7 +221,11 @@ export async function updateProfileAction(_prev: FormState, formData: FormData):
   // The display name lives in the session cookie, so re-issue it.
   await startSession({ ...user, name: parsed.data.name });
   revalidatePath("/account", "layout");
-  return { ok: true, message: "Your details have been saved." };
+  return {
+    ok: true,
+    message: "Your details have been saved.",
+    values: { name: parsed.data.name, phone: parsed.data.phone ?? "" },
+  };
 }
 
 export async function changePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {

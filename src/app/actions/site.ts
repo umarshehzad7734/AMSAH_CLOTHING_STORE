@@ -2,11 +2,13 @@
 
 import { prisma } from "@/lib/prisma";
 import { contactSchema, fieldErrors, newsletterSchema } from "@/lib/validation";
-import type { FormState } from "@/lib/form-state";
+import { echoValues, type FormState } from "@/lib/form-state";
 
 export async function subscribeAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = newsletterSchema.safeParse({ email: formData.get("email") });
-  if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
+  if (!parsed.success) {
+    return { ok: false, errors: fieldErrors(parsed.error), values: echoValues(formData) };
+  }
 
   try {
     await prisma.newsletterSubscriber.upsert({
@@ -35,7 +37,9 @@ export async function contactAction(_prev: FormState, formData: FormData): Promi
     subject: formData.get("subject"),
     message: formData.get("message"),
   });
-  if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
+  if (!parsed.success) {
+    return { ok: false, errors: fieldErrors(parsed.error), values: echoValues(formData) };
+  }
 
   await prisma.contactMessage.create({
     data: {
