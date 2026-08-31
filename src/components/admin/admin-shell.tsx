@@ -5,8 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  Boxes, LayoutDashboard, LogOut, Mail, Package, Percent, Settings, ShoppingCart,
-  Store, Tags, Users, Menu, X,
+  Boxes, LayoutDashboard, LogOut, Mail, MessageSquare, Package, Percent, Settings,
+  ShoppingCart, Store, Tags, Users, Menu, X,
 } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ const nav = [
   { href: "/admin/inventory", label: "Inventory", icon: Boxes },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/coupons", label: "Coupons", icon: Percent },
+  { href: "/admin/reviews", label: "Reviews", icon: MessageSquare },
   { href: "/admin/messages", label: "Messages", icon: Mail },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];

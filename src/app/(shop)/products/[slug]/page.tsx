@@ -5,13 +5,15 @@ import { RefreshCw, Ruler, Truck } from "lucide-react";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchase } from "@/components/product/product-purchase";
 import { ProductAccordion } from "@/components/product/product-accordion";
-import { ProductReviews } from "@/components/product/product-reviews";
+import { ProductReviews, RatingSummaryLine } from "@/components/product/product-reviews";
 import { WhatsAppEnquiry } from "@/components/product/whatsapp-enquiry";
 import { ProductGrid } from "@/components/product/product-grid";
 import { Breadcrumbs } from "@/components/layout/page-header";
 import { SectionHeading } from "@/components/ui/section";
 import { Badge } from "@/components/ui/badge";
 import { getProductBySlug, getRelatedProducts, getAllProductSlugs } from "@/server/products";
+import { getProductReviews, getReviewEligibility } from "@/server/reviews";
+import { getCurrentUser } from "@/lib/auth";
 import { commerceConfig, siteConfig } from "@/config/site";
 import { effectivePrice, formatPrice } from "@/lib/utils";
 
@@ -64,7 +66,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const related = await getRelatedProducts(product.id, product.categoryId, 4);
+  const user = await getCurrentUser();
+  const [related, { reviews, summary }, eligibility] = await Promise.all([
+    getRelatedProducts(product.id, product.categoryId, 4),
+    getProductReviews(product.id),
+    getReviewEligibility(product.id, user?.id ?? null),
+  ]);
 
   const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
   const price = effectivePrice(product.price, product.salePrice);
@@ -91,13 +98,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
     },
-    ...(product.reviews.length > 0 && {
+    ...(summary.count > 0 && {
       aggregateRating: {
         "@type": "AggregateRating",
-        ratingValue: (
-          product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length
-        ).toFixed(1),
-        reviewCount: product.reviews.length,
+        ratingValue: summary.average.toFixed(1),
+        reviewCount: summary.count,
+        bestRating: "5",
+        worstRating: "1",
       },
     }),
   };
@@ -136,6 +143,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 {product.isBestSeller && <Badge tone="gold">Best seller</Badge>}
               </div>
               <h1 className="text-[30px] sm:text-[36px]">{product.name}</h1>
+              {summary.count > 0 && (
+                <a href="#reviews" className="mt-2.5 inline-block">
+                  <RatingSummaryLine summary={summary} />
+                </a>
+              )}
               <p className="mt-2 text-[12px] text-charcoal-light">SKU: {product.sku}</p>
             </div>
 
@@ -237,8 +249,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   },
                   {
                     id: "reviews",
-                    title: `Reviews${product.reviews.length ? ` (${product.reviews.length})` : ""}`,
-                    content: <ProductReviews reviews={product.reviews} />,
+                    title: `Reviews${summary.count ? ` (${summary.count})` : ""}`,
+                    defaultOpen: summary.count > 0,
+                    content: (
+                      <ProductReviews
+                        productId={product.id}
+                        productSlug={product.slug}
+                        reviews={reviews}
+                        summary={summary}
+                        canReview={eligibility.canReview}
+                        reason={eligibility.reason}
+                        existingReview={eligibility.existingReview}
+                      />
+                    ),
                   },
                 ]}
               />

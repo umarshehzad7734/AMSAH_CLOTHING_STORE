@@ -247,6 +247,135 @@ async function main() {
   }
   console.log(`  Coupons:    ${coupons.length}`);
 
+  // --- A delivered order and sample reviews --------------------------------
+  // Reviews can only be written by someone who has received the product, so the
+  // sample customer gets a delivered order to make the feature demonstrable.
+  // Four products are delivered but only three are reviewed, so both the
+  // "waiting for your review" and "your reviews" states are demonstrable.
+  const reviewTargets = await prisma.product.findMany({
+    where: {
+      slug: {
+        in: [
+          "meher-three-piece-lawn-suit",
+          "areej-stitched-kurta-set",
+          "amal-cotton-frock",
+          "hamza-kurta-shalwar-set",
+        ],
+      },
+    },
+    include: { variants: { take: 1 }, images: { take: 1, orderBy: { position: "asc" } } },
+  });
+
+  const SAMPLE_ORDER_NUMBER = "AMS-SAMPLE01";
+  const existingSampleOrder = await prisma.order.findUnique({
+    where: { orderNumber: SAMPLE_ORDER_NUMBER },
+    select: { id: true },
+  });
+
+  if (!existingSampleOrder && reviewTargets.length > 0) {
+    const items = reviewTargets.map((product) => {
+      const variant = product.variants[0];
+      const unitPrice = product.salePrice ?? product.price;
+      return {
+        productId: product.id,
+        variantId: variant?.id ?? null,
+        productName: product.name,
+        productSlug: product.slug,
+        imageUrl: product.images[0]?.url ?? null,
+        size: variant?.size ?? "One Size",
+        color: variant?.color ?? "Ivory",
+        sku: variant?.sku ?? product.sku,
+        unitPrice,
+        quantity: 1,
+        lineTotal: unitPrice,
+      };
+    });
+    const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+
+    const order = await prisma.order.create({
+      data: {
+        orderNumber: SAMPLE_ORDER_NUMBER,
+        userId: customer.id,
+        status: "DELIVERED",
+        customerName: "Sample Customer",
+        customerEmail: customerEmail,
+        customerPhone: "+92 300 0000000",
+        shippingLine1: "House 12, Street 4, Sample Block",
+        shippingCity: "Lahore",
+        shippingProvince: "Punjab",
+        shippingPostalCode: "54000",
+        subtotal,
+        shippingAmount: 0,
+        discountAmount: 0,
+        total: subtotal,
+        confirmedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 10),
+        shippedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 7),
+        deliveredAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 4),
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 12),
+        items: { createMany: { data: items } },
+        events: {
+          createMany: {
+            data: [
+              { label: "Order placed", note: "Sample data" },
+              { label: "Status changed to delivered", note: "Sample data" },
+            ],
+          },
+        },
+      },
+    });
+
+    await prisma.payment.create({
+      data: {
+        orderId: order.id,
+        method: "COD",
+        status: "PAID",
+        amount: subtotal,
+        paidAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 4),
+      },
+    });
+    console.log(`  Sample order: ${SAMPLE_ORDER_NUMBER} (delivered, so reviews can be written)`);
+  }
+
+  const sampleReviews = [
+    {
+      slug: "meher-three-piece-lawn-suit",
+      rating: 5,
+      title: "Lovely fabric, true to size",
+      body: "The lawn is soft and the print is exactly as pictured. I took my usual size and it stitched up beautifully. Would order again.",
+    },
+    {
+      slug: "areej-stitched-kurta-set",
+      rating: 4,
+      title: "Comfortable for everyday",
+      body: "Good cotton and roomy enough to move in. The trouser is slightly long on me but that was easily fixed.",
+    },
+    {
+      slug: "amal-cotton-frock",
+      rating: 5,
+      title: "Held up to a toddler",
+      body: "Washed several times already and the colour has not faded at all. The lining makes it comfortable in the heat.",
+    },
+  ];
+
+  let reviewCount = 0;
+  for (const sample of sampleReviews) {
+    const product = reviewTargets.find((p) => p.slug === sample.slug);
+    if (!product) continue;
+    await prisma.review.upsert({
+      where: { productId_userId: { productId: product.id, userId: customer.id } },
+      update: { rating: sample.rating, title: sample.title, body: sample.body },
+      create: {
+        productId: product.id,
+        userId: customer.id,
+        rating: sample.rating,
+        title: sample.title,
+        body: sample.body,
+      },
+    });
+    reviewCount++;
+  }
+  console.log(`  Reviews:    ${reviewCount} (sample)`);
+
   console.log("\nDone. Sign in with:");
   console.log(`  Admin    → ${adminEmail} / ${adminPassword}`);
   console.log(`  Customer → ${customerEmail} / ${customerPassword}`);

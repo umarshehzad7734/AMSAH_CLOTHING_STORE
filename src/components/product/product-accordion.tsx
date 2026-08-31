@@ -27,7 +27,7 @@ export function ProductAccordion({ items }: { items: AccordionItem[] }) {
       {items.map((item) => {
         const isOpen = open.includes(item.id);
         return (
-          <div key={item.id}>
+          <div key={item.id} id={item.id} className="scroll-mt-24">
             <h3>
               <button
                 type="button"

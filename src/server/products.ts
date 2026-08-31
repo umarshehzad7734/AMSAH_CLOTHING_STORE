@@ -118,12 +118,6 @@ export async function getProductBySlug(slug: string) {
       subcategory: { select: { id: true, name: true, slug: true } },
       images: { orderBy: { position: "asc" } },
       variants: { orderBy: [{ color: "asc" }, { size: "asc" }] },
-      reviews: {
-        where: { isApproved: true },
-        include: { user: { select: { name: true } } },
-        orderBy: { createdAt: "desc" },
-        take: 20,
-      },
     },
   });
 }
