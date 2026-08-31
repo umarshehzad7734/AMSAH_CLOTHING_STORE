@@ -18,11 +18,11 @@ export function ForgotPasswordForm() {
 
         {/* No email provider is connected yet, so the link is shown here. */}
         {state.data?.resetPath && (
-          <Alert tone="warning" title="Email delivery is not configured yet">
+          <Alert tone="warning" title="Email delivery is not set up yet">
             <p>
-              Nothing has been emailed, because no email service is connected. Use the link below to
-              set a new password. Once an email provider is configured this link will be sent to the
-              customer instead.
+              Nothing has been emailed, because no email provider is connected. Use the link below
+              to set a new password. Once <code>RESEND_API_KEY</code> is configured, this link is
+              emailed instead and stops appearing here.
             </p>
             <Link
               href={state.data.resetPath}

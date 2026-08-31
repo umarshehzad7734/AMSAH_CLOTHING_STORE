@@ -16,6 +16,8 @@ import {
 import { mergeGuestCart } from "@/server/cart";
 import { echoValues, type FormState } from "@/lib/form-state";
 import { consumeRateLimit, describeWait, getClientIp, resetRateLimit } from "@/lib/rate-limit";
+import { notifyPasswordReset } from "@/lib/notifications";
+import { siteConfig } from "@/config/site";
 import {
   changePasswordSchema,
   fieldErrors,
@@ -162,12 +164,12 @@ export async function logoutAction() {
 }
 
 /**
- * Creates a password reset token.
+ * Creates a password reset token and emails the link.
  *
- * ⚠️ CONFIGURATION REQUIRED: there is no email provider connected yet, so the
- * link is returned to the page rather than emailed. Once an email service is
- * configured (see docs/SETUP.md), send `data.resetUrl` by email instead and
- * stop returning it here.
+ * When no email provider is configured the link cannot be sent, so it is shown
+ * on the page instead — clearly labelled as a fallback. Once RESEND_API_KEY is
+ * set (see docs/SETUP.md) the email goes out and the link is no longer
+ * displayed, with no code change needed.
  */
 export async function forgotPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = forgotPasswordSchema.safeParse({ email: formData.get("email") });
@@ -213,10 +215,21 @@ export async function forgotPasswordAction(_prev: FormState, formData: FormData)
     },
   });
 
-  return {
-    ...genericSuccess,
-    data: { resetPath: `/reset-password?token=${token}` },
-  };
+  const resetPath = `/reset-password?token=${token}`;
+  const delivery = await notifyPasswordReset(
+    parsed.data.email,
+    `${siteConfig.url.replace(/\/$/, "")}${resetPath}`,
+  );
+
+  if (delivery.status === "sent") {
+    return {
+      ok: true,
+      message: "If an account exists for that email, we have sent a reset link. Check your inbox.",
+    };
+  }
+
+  // Nothing was emailed, so the link is shown instead of silently going nowhere.
+  return { ...genericSuccess, data: { resetPath } };
 }
 
 export async function resetPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {

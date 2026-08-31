@@ -16,7 +16,8 @@
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset --force",
     "db:clear-limits": "tsx scripts/clear-rate-limits.mjs",
-    "qa": "bash scripts/qa.sh"
+    "qa": "bash scripts/qa.sh",
+    "check:notifications": "tsx --tsconfig scripts/tsconfig.check.json scripts/check-notifications.mts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",

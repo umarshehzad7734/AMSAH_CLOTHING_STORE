@@ -23,6 +23,14 @@ for suite in e2e-check e2e-auth e2e-checkout e2e-admin e2e-reviews e2e-quickview
   fi
 done
 
+printf "%-18s " "notifications"
+if output=$(npm run --silent check:notifications 2>&1); then
+  echo "$output" | tail -1
+else
+  echo "$output" | tail -3
+  failed=1
+fi
+
 printf "%-18s " "a11y"
 if output=$(BASE_URL="$BASE" node scripts/a11y-check.mjs 2>&1); then
   echo "$output" | head -1

@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { commerceConfig, isPlaceholder, siteConfig } from "@/config/site";
 import { getPaymentOptions } from "@/lib/payments";
+import { configuredChannels } from "@/lib/notifications";
 import { formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -20,6 +21,8 @@ export const dynamic = "force-dynamic";
 export default async function AdminSettingsPage() {
   await requireAdmin();
   const paymentOptions = getPaymentOptions();
+  const notificationChannels = configuredChannels();
+  const emailWorks = notificationChannels.includes("email");
 
   const contactRows = [
     { label: "WhatsApp number", value: siteConfig.contact.whatsapp, env: "NEXT_PUBLIC_WHATSAPP_NUMBER" },
@@ -137,22 +140,76 @@ export default async function AdminSettingsPage() {
 
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle>Not connected yet</CardTitle>
+            <CardTitle>Customer notifications</CardTitle>
+          </CardHeader>
+          <CardBody>
+            <ul className="space-y-4">
+              <li className="flex flex-wrap items-start gap-3">
+                <span className="mt-0.5 shrink-0">
+                  {emailWorks ? (
+                    <Badge tone="success">
+                      <Check aria-hidden className="mr-1 h-3 w-3" />
+                      Sending
+                    </Badge>
+                  ) : (
+                    <Badge tone="neutral">
+                      <X aria-hidden className="mr-1 h-3 w-3" />
+                      Not set up
+                    </Badge>
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14px] font-medium text-espresso">Email</p>
+                  <p className="text-[13px] text-charcoal">
+                    Order confirmations, status updates and password reset links.
+                  </p>
+                  {!emailWorks && (
+                    <p className="mt-1 text-[12px] text-charcoal-light">
+                      Set <code>RESEND_API_KEY</code> and <code>NOTIFICATION_FROM_EMAIL</code> to
+                      start sending. Until then password reset links are shown on screen instead.
+                    </p>
+                  )}
+                </div>
+              </li>
+
+              <li className="flex flex-wrap items-start gap-3">
+                <span className="mt-0.5 shrink-0">
+                  <Badge tone="neutral">
+                    <X aria-hidden className="mr-1 h-3 w-3" />
+                    Not set up
+                  </Badge>
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14px] font-medium text-espresso">SMS and WhatsApp</p>
+                  <p className="text-[13px] text-charcoal">
+                    Same order updates, delivered to the customer&apos;s phone.
+                  </p>
+                  <p className="mt-1 text-[12px] text-charcoal-light">
+                    Needs a provider account (Twilio, or the WhatsApp Business API). The message
+                    templates and trigger points are already in place — only the delivery adapter is
+                    missing.
+                  </p>
+                </div>
+              </li>
+            </ul>
+
+            <Alert tone="info" className="mt-5">
+              Nothing is sent while a channel is not set up. The store records what it would have
+              sent rather than reporting a message that never went out.
+            </Alert>
+          </CardBody>
+        </Card>
+
+        <Card className="xl:col-span-2">
+          <CardHeader>
+            <CardTitle>Also not connected yet</CardTitle>
           </CardHeader>
           <CardBody>
             <ul className="space-y-2 text-[13.5px] text-charcoal">
               <li>
-                <strong className="text-espresso">Email delivery</strong> — order confirmations and
-                password reset links are not emailed. Password reset links are shown on screen instead.
-              </li>
-              <li>
-                <strong className="text-espresso">SMS and WhatsApp notifications</strong> — the order
-                system records everything needed, but no messages are sent automatically.
-              </li>
-              <li>
                 <strong className="text-espresso">Image uploads</strong> — product images are
                 referenced by path from <code>public/products/</code>. Direct upload needs an image
-                host.
+                host such as Cloudinary or UploadThing.
               </li>
             </ul>
           </CardBody>

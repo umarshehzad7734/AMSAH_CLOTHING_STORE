@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { restoreStockForOrder } from "@/server/orders";
+import { notifyOrderStatusChange } from "@/server/notify-order";
 import { slugify } from "@/lib/utils";
 import { echoValues, type FormState } from "@/lib/form-state";
 import {
@@ -437,6 +438,9 @@ export async function updateOrderStatusAction(
       data: { orderId, label: "Stock returned to inventory" },
     });
   }
+
+  // Let the customer know the status moved on.
+  if (order.status !== status) await notifyOrderStatusChange(orderId, status);
 
   revalidatePath(`/admin/orders/${order.orderNumber}`);
   revalidatePath("/admin/orders");

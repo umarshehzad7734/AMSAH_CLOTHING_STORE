@@ -10,6 +10,7 @@ import { checkoutSchema, fieldErrors } from "@/lib/validation";
 import { echoValues, type FormState } from "@/lib/form-state";
 import { initEasypaisaPayment, initJazzCashPayment } from "@/lib/payments";
 import { rememberOrder } from "@/lib/order-access";
+import { notifyOrder } from "@/lib/notifications";
 
 /**
  * Places the order. Everything about money — prices, discount, shipping and
@@ -78,6 +79,17 @@ export async function placeOrderAction(_prev: FormState, formData: FormData): Pr
 
   // Let this browser see the confirmation page for the order it just placed.
   await rememberOrder(result.orderNumber);
+
+  // Tell the customer. With no provider configured this records the intent and
+  // reports "skipped" — it never claims a message was sent.
+  await notifyOrder("order.placed", {
+    orderNumber: result.orderNumber,
+    customerName: data.customerName,
+    customerEmail: data.customerEmail,
+    customerPhone: data.customerPhone,
+    total: cart.total,
+    itemCount: cart.itemCount,
+  });
 
   // Save the address to the account for next time, if the customer asked.
   if (user && data.saveAddress) {
