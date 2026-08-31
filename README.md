@@ -119,6 +119,13 @@ Everything currently in the store is sample data, clearly marked as such:
 
 ---
 
+## Claude Code on the web
+
+`.claude/hooks/session-start.sh` sets a fresh session up automatically —
+dependencies, database, `.env`, Prisma client, migrations and seed data — so
+tests, linting and the dev server work as soon as the session starts. It takes
+about ten seconds and is safe to re-run.
+
 ## Commands
 
 | Command | What it does |
