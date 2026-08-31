@@ -142,6 +142,32 @@ try {
   await settle(page, "/admin/customers");
   record("Customers list loads", (await page.locator('a[href^="/admin/customers/"]').count()) > 0);
 
+  // --- Clean up, which also exercises the delete paths ---------------------
+  await page.goto(productUrl, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Delete product/i }).click();
+  await page.waitForTimeout(600);
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await page.waitForURL("**/admin/products", { timeout: 25000 });
+  await page.waitForLoadState("networkidle");
+  await settle(page, `/admin/products?q=${sku}`);
+  record(
+    "Test product is deleted",
+    await page.getByText(/No products match those filters/i).isVisible(),
+  );
+
+  await settle(page, "/admin/coupons");
+  const couponRow = page.locator("tr", { hasText: `TEST${stamp % 100000}` }).first();
+  await couponRow.getByRole("button", { name: /^Delete / }).click();
+  await page.waitForTimeout(600);
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await page.waitForTimeout(2500);
+  await settle(page, "/admin/coupons");
+  record(
+    "Test coupon is deleted",
+    (await page.getByText(`TEST${stamp % 100000}`).count()) === 0,
+  );
+
   // --- Categories & settings ----------------------------------------------
   await settle(page, "/admin/categories");
   record("Categories list loads", await page.getByText("Women").first().isVisible());
