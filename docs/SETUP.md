@@ -26,66 +26,165 @@ section says **where**, **what**, **how** and **why**.
 
 ### What you need first
 
-- **Node.js 20 or newer** — download from <https://nodejs.org> (take the LTS version).
-- **PostgreSQL** — either installed locally, or a free hosted database from
-  [Neon](https://neon.tech) or [Supabase](https://supabase.com). Hosted is
-  easier; they give you a connection string and you are done.
+- **Git** — <https://git-scm.com/downloads>
+- **Node.js 20 or newer** — <https://nodejs.org> (take the LTS version)
+- **VS Code** — <https://code.visualstudio.com>
+- **A PostgreSQL database** — either a free hosted one (easiest, no install) or
+  PostgreSQL installed locally. Both are covered below.
 
-### Steps
+Check Git and Node are ready:
 
-**WHERE:** a terminal, in the project folder.
+```bash
+git --version
+node --version    # must be v20 or higher
+```
+
+### Step 1 — get the code
+
+**WHERE:** a terminal, in whichever folder you keep your projects.
+
+```bash
+git clone https://github.com/umarshehzad7734/AMSAH_CLOTHING_STORE.git
+cd AMSAH_CLOTHING_STORE
+git checkout claude/amsah-ecommerce-platform-x12oj4
+code .
+```
+
+*WHY the `git checkout` line: the work is on a branch called
+`claude/amsah-ecommerce-platform-x12oj4`, not on the default branch. Without it
+you get an empty repository.*
+
+`code .` opens the project in VS Code. From here you can use **Terminal → New
+Terminal** inside VS Code for every command below.
+
+### Step 2 — install the dependencies
 
 ```bash
 npm install
 ```
 
-*WHY: downloads all the code libraries the project depends on.*
+*WHY: downloads the code libraries the project needs. Takes a minute or two the
+first time.*
+
+### Step 3 — get a database
+
+Pick **one** of these.
+
+#### Option A — hosted database (recommended, nothing to install)
+
+1. Go to <https://neon.tech> and sign up (free).
+2. Create a project — accept the defaults.
+3. Copy the **connection string**. It looks like
+   `postgresql://user:password@ep-something.aws.neon.tech/neondb?sslmode=require`
+
+#### Option B — PostgreSQL on your own machine
+
+**Windows:** download the installer from
+<https://www.postgresql.org/download/windows/>, run it, and note the password
+you set for the `postgres` user.
+
+**macOS:**
+
+```bash
+brew install postgresql@16
+brew services start postgresql@16
+```
+
+**Then create the database** (both platforms):
+
+```bash
+psql -U postgres -c "CREATE USER amsah WITH PASSWORD 'amsah_dev_password' SUPERUSER;"
+psql -U postgres -c "CREATE DATABASE amsah OWNER amsah;"
+```
+
+Your connection string is then:
+`postgresql://amsah:amsah_dev_password@localhost:5432/amsah?schema=public`
+
+### Step 4 — create your settings file
 
 **WHERE:** the project folder.
-**WHAT:** create your settings file.
+
+macOS / Linux:
 
 ```bash
 cp .env.example .env
 ```
 
-*WHY: `.env` holds your database password and secret keys. It is deliberately
-excluded from Git so your secrets are never uploaded anywhere.*
+Windows PowerShell:
 
-**WHERE:** open `.env` in any text editor.
-**WHAT:** set these two lines.
-
-```env
-DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public"
-AUTH_SECRET="a-long-random-string"
+```powershell
+Copy-Item .env.example .env
 ```
 
-To generate a good `AUTH_SECRET`, run this and paste the output:
+*WHY: `.env` holds your database password and secret keys. It is deliberately
+excluded from Git, which is why it is not in the repository — you create your
+own.*
+
+Now generate a secret:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
-*WHY: `DATABASE_URL` tells the site where your database is. `AUTH_SECRET` signs
-the cookie that keeps customers logged in — if it is weak or shared, someone
-could forge a login.*
+**WHERE:** open `.env` in VS Code.
+**WHAT:** set these two lines — the connection string from step 3, and the
+secret you just generated.
 
-**WHAT:** create the database tables and load the sample catalogue.
+```env
+DATABASE_URL="postgresql://amsah:amsah_dev_password@localhost:5432/amsah?schema=public"
+AUTH_SECRET="paste-the-generated-string-here"
+```
+
+*WHY `AUTH_SECRET` matters: it signs the cookie that keeps customers logged in.
+If it is weak or shared, someone could forge a login.*
+
+Leave everything else in `.env` as it is for now. Those are the business details
+you will fill in later (section 2).
+
+### Step 5 — set up the database tables and sample products
 
 ```bash
 npm run db:migrate
 npm run db:seed
 ```
 
-**WHAT:** start the site.
+*WHY: the first creates the tables, the second fills the shop with the dummy
+catalogue so there is something to look at.*
+
+The seed prints two sign-in accounts — note them down.
+
+### Step 6 — start the site
 
 ```bash
 npm run dev
 ```
 
-Open <http://localhost:3000>. Sign in to the admin at
-<http://localhost:3000/admin> with the details the seed script printed.
+Open <http://localhost:3000> in your browser.
 
----
+- Storefront: <http://localhost:3000>
+- Admin dashboard: <http://localhost:3000/admin>
+
+Sign in to the admin with the details the seed printed:
+
+| Role     | Email                     | Password         |
+| -------- | ------------------------- | ---------------- |
+| Admin    | `admin@amsah.example`     | `Admin@12345`    |
+| Customer | `customer@amsah.example`  | `Customer@12345` |
+
+**Change both passwords before this site goes anywhere near real customers.**
+
+Press `Ctrl+C` in the terminal to stop the server.
+
+### Try the whole thing works
+
+A good five-minute check:
+
+1. Browse **Women**, filter by a size, sort by price.
+2. Open a product, choose a size and colour, add it to your bag.
+3. Go to checkout, use the discount code `WELCOME10`, and place a Cash on
+   Delivery order.
+4. Copy the order number and look it up at **Track your order**.
+5. Sign in to `/admin`, find the order, and change its status to Confirmed.
 
 ## 2. Filling in your business details
 

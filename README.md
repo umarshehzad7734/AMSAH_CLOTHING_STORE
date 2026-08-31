@@ -13,20 +13,25 @@ Prisma.
 You need **Node.js 20 or newer** and a **PostgreSQL database**.
 
 ```bash
-# 1. Install dependencies
+# 1. Get the code (the work is on a branch, not the default one)
+git clone https://github.com/umarshehzad7734/AMSAH_CLOTHING_STORE.git
+cd AMSAH_CLOTHING_STORE
+git checkout claude/amsah-ecommerce-platform-x12oj4
+
+# 2. Install dependencies
 npm install
 
-# 2. Create your environment file
+# 3. Create your environment file (Windows: Copy-Item .env.example .env)
 cp .env.example .env
 #    Then open .env and set DATABASE_URL and AUTH_SECRET (see docs/SETUP.md)
 
-# 3. Create the database tables
+# 4. Create the database tables
 npm run db:migrate
 
-# 4. Load the dummy catalogue so you have something to look at
+# 5. Load the dummy catalogue so you have something to look at
 npm run db:seed
 
-# 5. Start the site
+# 6. Start the site
 npm run dev
 ```
 
