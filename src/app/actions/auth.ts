@@ -15,6 +15,7 @@ import {
 } from "@/lib/auth";
 import { mergeGuestCart } from "@/server/cart";
 import { echoValues, type FormState } from "@/lib/form-state";
+import { consumeRateLimit, describeWait, getClientIp, resetRateLimit } from "@/lib/rate-limit";
 import {
   changePasswordSchema,
   fieldErrors,
@@ -43,6 +44,16 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
 
   const values = echoValues(formData);
   if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error), values };
+
+  const signupCheck = await consumeRateLimit(`register:ip:${await getClientIp()}`, 10, 60 * 60);
+  if (!signupCheck.allowed) {
+    return {
+      ok: false,
+      message: `Too many accounts created from this connection. Please wait ${describeWait(signupCheck.retryAfter)}.`,
+      values,
+    };
+  }
+
   const { name, email, phone, password } = parsed.data;
 
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
@@ -83,6 +94,30 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error), values };
 
   const { email, password } = parsed.data;
+
+  // Throttle by email and by IP: the first stops an attacker grinding one
+  // account, the second stops them spraying many accounts from one machine.
+  const ip = await getClientIp();
+  const emailKey = `login:email:${email}`;
+  const ipKey = `login:ip:${ip}`;
+
+  // The per-email limit is the one that stops account takeover, so it is
+  // strict. The per-IP limit is deliberately looser: offices and mobile
+  // networks put many legitimate customers behind a single address.
+  for (const [key, limit] of [
+    [emailKey, 8],
+    [ipKey, 60],
+  ] as const) {
+    const check = await consumeRateLimit(key, limit, 15 * 60);
+    if (!check.allowed) {
+      return {
+        ok: false,
+        message: `Too many sign-in attempts. Please wait ${describeWait(check.retryAfter)} and try again.`,
+        values,
+      };
+    }
+  }
+
   const user = await prisma.user.findUnique({ where: { email } });
 
   // The same message for "no such user" and "wrong password" so the form
@@ -106,6 +141,10 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     };
   }
   if (!(await verifyPassword(password, user.passwordHash))) return invalid;
+
+  // A correct password clears the counter, so an honest customer who mistyped
+  // a few times is not left waiting.
+  await resetRateLimit(emailKey);
 
   const guestId = await getGuestId();
   await startSession({ id: user.id, email: user.email, name: user.name, role: user.role });
@@ -134,6 +173,19 @@ export async function forgotPasswordAction(_prev: FormState, formData: FormData)
   const parsed = forgotPasswordSchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) {
     return { ok: false, errors: fieldErrors(parsed.error), values: echoValues(formData) };
+  }
+
+  for (const [key, limit] of [
+    [`reset:email:${parsed.data.email}`, 5],
+    [`reset:ip:${await getClientIp()}`, 15],
+  ] as const) {
+    const check = await consumeRateLimit(key, limit, 60 * 60);
+    if (!check.allowed) {
+      return {
+        ok: false,
+        message: `Too many reset requests. Please wait ${describeWait(check.retryAfter)} and try again.`,
+      };
+    }
   }
 
   const user = await prisma.user.findUnique({

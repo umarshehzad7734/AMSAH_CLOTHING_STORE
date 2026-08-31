@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, Mail, MessageCircle, Truck } from "lucide-react";
 import { getOrderByNumber } from "@/server/orders";
+import { browserPlacedOrder } from "@/lib/order-access";
+import { getCurrentUser } from "@/lib/auth";
 import { getBankTransferDetails } from "@/lib/payments";
 import { PAYMENT_METHOD_LABELS } from "@/lib/payments.shared";
 import { ButtonLink } from "@/components/ui/button";
@@ -25,6 +27,17 @@ export default async function OrderConfirmationPage({
   const { orderNumber } = await params;
   const order = await getOrderByNumber(orderNumber);
   if (!order) notFound();
+
+  // This page carries the customer's address and phone number, so an order
+  // number on its own is not enough to see it. Either the order belongs to the
+  // signed-in customer, or this is the browser that placed it. Anyone else is
+  // sent to order tracking, which also asks for the checkout email.
+  const [user, placedHere] = await Promise.all([
+    getCurrentUser(),
+    browserPlacedOrder(orderNumber),
+  ]);
+  const mayView = placedHere || (!!user && (order.userId === user.id || user.role === "ADMIN"));
+  if (!mayView) redirect(`/track-order?order=${encodeURIComponent(order.orderNumber)}`);
 
   const bank = order.payment?.method === "BANK_TRANSFER" ? getBankTransferDetails() : null;
 

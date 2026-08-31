@@ -130,10 +130,18 @@ Everything currently in the store is sample data, clearly marked as such:
 | `npm run db:seed` | Load the dummy catalogue |
 | `npm run db:studio` | Browse the database in a GUI |
 | `npm run db:reset` | Wipe and rebuild the database (destroys all data) |
+| `npm run db:clear-limits` | Clear rate-limit windows (development only) |
+| `npm run qa` | Run every browser QA suite |
 
 ### Development QA scripts
 
 With the site running, these drive a real browser against it:
+
+```bash
+npm run qa    # runs every suite below, in order
+```
+
+Or individually:
 
 ```bash
 node scripts/e2e-check.mjs      # browse, filter, search, add to bag
@@ -142,10 +150,12 @@ node scripts/e2e-checkout.mjs   # checkout, coupons, order, tracking
 node scripts/e2e-admin.mjs      # admin sign-in and every management screen
 node scripts/e2e-reviews.mjs    # writing, editing and moderating reviews
 node scripts/e2e-quickview.mjs  # the quick view modal
+node scripts/e2e-security.mjs   # order privacy and sign-in throttling
 node scripts/a11y-check.mjs     # responsive + accessibility sweep
 ```
 
 Point them at a different server with `BASE_URL=http://localhost:3100`.
+`npm run db:clear-limits` resets the rate limiter, which the suites share.
 
 ---
 
@@ -191,6 +201,13 @@ src/
 - Every admin action re-checks the admin role against the database. The edge
   guard only provides a fast redirect.
 - Order tracking requires both the order number and the checkout email.
+- The order confirmation page carries a customer's address and phone number, so
+  it is shown only to the browser that placed the order or to the signed-in
+  customer who owns it. Anyone else is sent to order tracking, which asks for
+  the checkout email.
+- Sensitive endpoints are rate limited in the database (so the limit holds
+  across multiple server instances): sign-in by email and by IP, registration,
+  password reset, discount-code checks, reviews, contact and newsletter forms.
 - All input is validated with Zod on the server, regardless of client checks.
 
 ---

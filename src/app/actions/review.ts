@@ -6,6 +6,7 @@ import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { getReviewEligibility } from "@/server/reviews";
 import { fieldErrors, reviewSchema } from "@/lib/validation";
 import { echoValues, type FormState } from "@/lib/form-state";
+import { consumeRateLimit, describeWait } from "@/lib/rate-limit";
 
 /**
  * Saves a customer's review.
@@ -39,6 +40,15 @@ export async function submitReviewAction(_prev: FormState, formData: FormData): 
     select: { id: true, slug: true },
   });
   if (!product) return { ok: false, message: "This product is no longer available.", values };
+
+  const check = await consumeRateLimit(`review:user:${user.id}`, 15, 60 * 60);
+  if (!check.allowed) {
+    return {
+      ok: false,
+      message: `Please wait ${describeWait(check.retryAfter)} before posting another review.`,
+      values,
+    };
+  }
 
   const eligibility = await getReviewEligibility(productId, user.id);
   if (!eligibility.canReview) {

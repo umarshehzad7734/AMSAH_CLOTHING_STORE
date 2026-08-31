@@ -462,6 +462,18 @@ model ContactMessage {
   @@map("contact_messages")
 }
 
+/// Counters for throttling sensitive endpoints (sign-in, password reset,
+/// coupon checks). Stored in the database rather than memory so the limit
+/// still holds when the app runs on more than one server instance.
+model RateLimit {
+  key       String   @id
+  count     Int      @default(1)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@map("rate_limits")
+}
+
 /// Key/value store for settings an admin can change without a redeploy.
 model Setting {
   key       String   @id

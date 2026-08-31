@@ -407,6 +407,10 @@ it again. On Vercel or Render, redeploy.
 Its status is probably `Draft`. Open it in the admin and set it to `Active`. It
 also needs at least one size/colour row with stock above zero.
 
+**"Too many sign-in attempts"**
+Sign-in is throttled after 8 failed attempts for one email in 15 minutes. Wait
+it out, or in development run `npm run db:clear-limits`.
+
 **Checking everything still works after a change**
 
 ```bash
@@ -415,4 +419,8 @@ npm run lint        # code problems
 npm run build       # production build
 ```
 
-Then, with the site running, the browser QA scripts listed in the README.
+Then, with the site running:
+
+```bash
+npm run qa          # drives a real browser through every journey
+```

@@ -9,6 +9,7 @@ import { placeOrder } from "@/server/orders";
 import { checkoutSchema, fieldErrors } from "@/lib/validation";
 import { echoValues, type FormState } from "@/lib/form-state";
 import { initEasypaisaPayment, initJazzCashPayment } from "@/lib/payments";
+import { rememberOrder } from "@/lib/order-access";
 
 /**
  * Places the order. Everything about money — prices, discount, shipping and
@@ -74,6 +75,9 @@ export async function placeOrderAction(_prev: FormState, formData: FormData): Pr
       values,
     };
   }
+
+  // Let this browser see the confirmation page for the order it just placed.
+  await rememberOrder(result.orderNumber);
 
   // Save the address to the account for next time, if the customer asked.
   if (user && data.saveAddress) {
