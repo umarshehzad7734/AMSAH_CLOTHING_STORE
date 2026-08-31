@@ -391,3 +391,60 @@ export async function getProductCardsByIds(ids: string[]): Promise<ProductCardDa
   const byId = new Map(rows.map((row) => [row.id, toCard(row)]));
   return ids.map((id) => byId.get(id)).filter((card): card is ProductCardData => !!card);
 }
+
+export type QuickViewProduct = {
+  id: string;
+  name: string;
+  slug: string;
+  sku: string;
+  description: string;
+  price: number;
+  salePrice: number | null;
+  categoryName: string;
+  images: { url: string; alt: string }[];
+  variants: {
+    id: string;
+    size: string;
+    color: string;
+    colorHex: string;
+    stock: number;
+    priceDiff: number;
+  }[];
+};
+
+/** Just enough of a product to power the quick view modal. */
+export async function getQuickViewProduct(slug: string): Promise<QuickViewProduct | null> {
+  const product = await prisma.product.findFirst({
+    where: { slug, status: "ACTIVE" },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      sku: true,
+      description: true,
+      price: true,
+      salePrice: true,
+      category: { select: { name: true } },
+      images: { select: { url: true, alt: true }, orderBy: { position: "asc" }, take: 4 },
+      variants: {
+        select: { id: true, size: true, color: true, colorHex: true, stock: true, priceDiff: true },
+        orderBy: [{ color: "asc" }, { size: "asc" }],
+      },
+    },
+  });
+
+  if (!product) return null;
+
+  return {
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    sku: product.sku,
+    description: product.description,
+    price: product.price,
+    salePrice: product.salePrice,
+    categoryName: product.category.name,
+    images: product.images,
+    variants: product.variants,
+  };
+}

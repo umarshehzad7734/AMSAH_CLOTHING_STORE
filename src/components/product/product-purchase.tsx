@@ -37,12 +37,18 @@ export function ProductPurchase({
   price,
   salePrice,
   variants,
+  compact = false,
+  onAdded,
 }: {
   productId: string;
   productName: string;
   price: number;
   salePrice: number | null;
   variants: PurchaseVariant[];
+  /** Tightens spacing and trims extras, for the quick view modal. */
+  compact?: boolean;
+  /** Called after a successful add — used to close the quick view. */
+  onAdded?: () => void;
 }) {
   const { addItem, pending, openDrawer } = useCart();
   const { has, toggle } = useWishlist();
@@ -123,7 +129,10 @@ export function ProductPurchase({
 
   const handleAdd = async () => {
     if (!validate() || !selected) return false;
-    return addItem(selected.id, quantity);
+    const added = await addItem(selected.id, quantity);
+    // Close the quick view so the cart drawer is not stacked behind it.
+    if (added) onAdded?.();
+    return added;
   };
 
   const handleBuyNow = async () => {
@@ -132,7 +141,7 @@ export function ProductPurchase({
   };
 
   return (
-    <div className="space-y-6">
+    <div className={cn(compact ? "space-y-4" : "space-y-6")}>
       <div>
         <Price price={price + (selected?.priceDiff ?? 0)} salePrice={salePrice ? unitPrice : null} size="lg" />
         {saved > 0 && (
@@ -140,7 +149,9 @@ export function ProductPurchase({
             You save {saved}% on this piece
           </p>
         )}
-        <p className="mt-1 text-[12px] text-charcoal-light">Inclusive of all taxes</p>
+        {!compact && (
+          <p className="mt-1 text-[12px] text-charcoal-light">Inclusive of all taxes</p>
+        )}
       </div>
 
       {/* Stock status */}
@@ -251,7 +262,7 @@ export function ProductPurchase({
           max={maxQuantity}
           disabled={soldOut || !selected}
         />
-        {selected && selected.stock > 0 && selected.stock < commerceConfig.maxQuantityPerItem && (
+        {!compact && selected && selected.stock > 0 && selected.stock < commerceConfig.maxQuantityPerItem && (
           <p className="mt-2 text-[12px] text-charcoal-light">
             Maximum {selected.stock} available in this size and colour.
           </p>
@@ -302,7 +313,7 @@ export function ProductPurchase({
           Buy it now
         </Button>
 
-        {!soldOut && (
+        {!compact && !soldOut && (
           <button
             type="button"
             onClick={openDrawer}

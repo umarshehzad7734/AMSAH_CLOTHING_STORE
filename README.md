@@ -56,6 +56,10 @@ This matters — nothing below is faked or mocked.
 - Filtering by category, size, colour, price band, availability and sale
 - Sorting by newest, price, popularity and featured
 - Product pages with image gallery, zoom, per-variant stock and validation
+- Quick view from any listing — pick a size and colour and add to the bag
+  without leaving the page
+- Customer reviews: written by verified purchasers only, with a rating summary
+  and admin moderation
 - Shopping bag, including a guest bag that merges into the account on sign-in
 - Wishlist — in the browser for guests, in the database for signed-in customers
 - Registration, sign in, sign out, password reset flow, profile and address book
@@ -64,7 +68,7 @@ This matters — nothing below is faked or mocked.
 - **Cash on Delivery orders — completely functional, no setup required**
 - Order creation, stock decrement, order confirmation and order tracking
 - The full admin dashboard: analytics, products, categories, inventory, orders,
-  customers, coupons and messages
+  customers, coupons, reviews and messages
 
 ### Needs your real details (no code changes — just environment variables)
 
@@ -106,6 +110,9 @@ Everything currently in the store is sample data, clearly marked as such:
   `public/products/` and `public/banners/`, each captioned "PLACEHOLDER IMAGE".
 - **Products** — 41 invented products in `scripts/catalog.mjs`. None of the
   names, prices or descriptions represent real AMSAH inventory.
+- **Sample order and reviews** — the seed creates one delivered order
+  (`AMS-SAMPLE01`) for the sample customer plus three reviews, so the review
+  feature is visible straight away. Delete them once you have real orders.
 - **Policy pages** — sensible default wording, marked with a notice at the top.
 
 ---
@@ -133,6 +140,8 @@ node scripts/e2e-check.mjs      # browse, filter, search, add to bag
 node scripts/e2e-auth.mjs       # register, sign in, addresses, profile
 node scripts/e2e-checkout.mjs   # checkout, coupons, order, tracking
 node scripts/e2e-admin.mjs      # admin sign-in and every management screen
+node scripts/e2e-reviews.mjs    # writing, editing and moderating reviews
+node scripts/e2e-quickview.mjs  # the quick view modal
 node scripts/a11y-check.mjs     # responsive + accessibility sweep
 ```
 

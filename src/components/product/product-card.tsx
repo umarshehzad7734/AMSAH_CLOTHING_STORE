@@ -3,12 +3,13 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { Eye, Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Price } from "@/components/ui/price";
 import { useWishlist } from "@/components/providers/wishlist-provider";
 import { cn, discountPercent } from "@/lib/utils";
 import type { ProductCardData } from "@/server/products";
+import { QuickView } from "@/components/product/quick-view";
 
 export function ProductCard({
   product,
@@ -22,6 +23,7 @@ export function ProductCard({
 }) {
   const { has, toggle } = useWishlist();
   const [pending, startTransition] = React.useTransition();
+  const [quickViewOpen, setQuickViewOpen] = React.useState(false);
 
   const saved = has(product.id);
   const soldOut = product.totalStock <= 0;
@@ -92,6 +94,23 @@ export function ProductCard({
             className={cn("h-4 w-4 transition-colors", saved ? "fill-rose text-rose" : "text-espresso")}
           />
         </button>
+
+        {!soldOut && (
+          <button
+            type="button"
+            onClick={() => setQuickViewOpen(true)}
+            className={cn(
+              "absolute inset-x-3 bottom-3 hidden items-center justify-center gap-2 bg-white/95 py-2.5",
+              "text-[11px] font-medium uppercase tracking-[0.12em] text-espresso backdrop-blur-sm",
+              "transition-all duration-300 hover:bg-white sm:flex",
+              "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100",
+              "focus-visible:translate-y-0 focus-visible:opacity-100",
+            )}
+          >
+            <Eye aria-hidden className="h-3.5 w-3.5" />
+            Quick view
+          </button>
+        )}
       </div>
 
       <div className="mt-3.5 flex flex-col gap-1">
@@ -108,6 +127,12 @@ export function ProductCard({
         </h3>
         <Price price={product.price} salePrice={product.salePrice} size="sm" className="mt-0.5" />
       </div>
+
+      <QuickView
+        slug={quickViewOpen ? product.slug : null}
+        open={quickViewOpen}
+        onClose={() => setQuickViewOpen(false)}
+      />
     </article>
   );
 }
