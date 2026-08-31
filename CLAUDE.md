@@ -73,8 +73,10 @@ Not the same as Prisma 5/6 — this trips people up:
   to the schema is a validation error.
 - The client generates to `src/generated/prisma`, which is gitignored and
   rebuilt by `npm run build`. It is excluded from ESLint.
-- After changing `schema.prisma`, run `npm run db:migrate` then
-  `npm run db:generate`.
+- **`prisma migrate dev` does NOT generate the client** with this custom output
+  path. A fresh clone needs `npm run db:migrate` *and* `npm run db:generate`
+  before anything runs — without the second, every import of
+  `@/generated/prisma` fails. Same after changing `schema.prisma`.
 
 ## Architecture
 

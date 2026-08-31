@@ -28,10 +28,13 @@ cp .env.example .env
 # 4. Create the database tables
 npm run db:migrate
 
-# 5. Load the dummy catalogue so you have something to look at
+# 5. Build the Prisma client (migrate does not do this for you)
+npm run db:generate
+
+# 6. Load the dummy catalogue so you have something to look at
 npm run db:seed
 
-# 6. Start the site
+# 7. Start the site
 npm run dev
 ```
 

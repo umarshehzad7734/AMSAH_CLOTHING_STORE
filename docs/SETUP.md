@@ -145,11 +145,19 @@ you will fill in later (section 2).
 
 ```bash
 npm run db:migrate
+npm run db:generate
 npm run db:seed
 ```
 
-*WHY: the first creates the tables, the second fills the shop with the dummy
-catalogue so there is something to look at.*
+*WHY three commands:*
+
+- `db:migrate` creates the tables in your database.
+- `db:generate` builds the Prisma client — the code the app uses to talk to the
+  database. It is generated rather than committed, so a fresh clone does not
+  have it, and **`db:migrate` does not create it for you**. Skip this and the
+  next command fails with `Cannot find module '../src/generated/prisma/client.js'`.
+- `db:seed` fills the shop with the dummy catalogue so there is something to
+  look at.
 
 The seed prints two sign-in accounts — note them down.
 
@@ -507,6 +515,19 @@ Check it worked at **Admin → Settings**, under "Customer notifications".
 ---
 
 ## 12. Troubleshooting
+
+**"Cannot find module '../src/generated/prisma/client.js'"** or
+**"Module not found: Can't resolve '@/generated/prisma'"**
+
+The Prisma client has not been built. It is generated code, so it is not in the
+repository, and `npm run db:migrate` does not create it. Run:
+
+```bash
+npm run db:generate
+```
+
+Then try again. You will also need this after any change to
+`prisma/schema.prisma`, and after deleting `node_modules`.
 
 **"DATABASE_URL is not set"**
 `.env` is missing or the line is blank. Copy `.env.example` to `.env` and fill it in.
