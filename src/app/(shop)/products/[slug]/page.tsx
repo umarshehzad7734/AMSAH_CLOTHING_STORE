@@ -18,8 +18,20 @@ import { effectivePrice, formatPrice } from "@/lib/utils";
 export const revalidate = 300;
 
 export async function generateStaticParams() {
-  const products = await getAllProductSlugs();
-  return products.slice(0, 50).map(({ slug }) => ({ slug }));
+  // This runs during the production build. If the database is not reachable at
+  // build time — common on hosting platforms where migrations run separately —
+  // fall back to rendering every product on demand rather than failing the
+  // whole deploy.
+  try {
+    const products = await getAllProductSlugs();
+    return products.slice(0, 50).map(({ slug }) => ({ slug }));
+  } catch (error) {
+    console.warn(
+      "Could not read products for generateStaticParams; product pages will render on demand.",
+      error instanceof Error ? error.message : error,
+    );
+    return [];
+  }
 }
 
 export async function generateMetadata({
