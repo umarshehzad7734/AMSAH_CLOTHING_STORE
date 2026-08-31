@@ -88,17 +88,17 @@ export function ProductForm({
   const topLevel = categories.filter((category) => !category.parentId);
   const subcategories = categories.filter((category) => category.parentId === categoryId);
 
-  // A subcategory from the previous category would no longer be valid.
-  React.useEffect(() => {
-    if (subcategoryId && !categories.some((c) => c.id === subcategoryId && c.parentId === categoryId)) {
-      setSubcategoryId("");
-    }
-  }, [categoryId, subcategoryId, categories]);
+  // A subcategory belonging to a different parent is no longer valid.
+  if (
+    subcategoryId &&
+    !categories.some((c) => c.id === subcategoryId && c.parentId === categoryId)
+  ) {
+    setSubcategoryId("");
+  }
 
   // The slug follows the name until it is edited by hand.
-  React.useEffect(() => {
-    if (!slugTouched) setSlug(slugify(name));
-  }, [name, slugTouched]);
+  const derivedSlug = slugTouched ? slug : slugify(name);
+  if (!slugTouched && derivedSlug !== slug) setSlug(derivedSlug);
 
   const addImage = () => setImages((current) => [...current, { url: "", alt: "" }]);
   const updateImage = (index: number, patch: Partial<{ url: string; alt: string }>) =>

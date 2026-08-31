@@ -33,7 +33,12 @@ export function AdminShell({
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = React.useState(false);
 
-  React.useEffect(() => setMenuOpen(false), [pathname]);
+  // Close the mobile drawer when the route changes.
+  const [lastPath, setLastPath] = React.useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setMenuOpen(false);
+  }
 
   return (
     <div className="flex min-h-screen bg-ivory">

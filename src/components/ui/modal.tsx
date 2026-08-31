@@ -4,6 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useIsMounted } from "@/lib/use-mounted";
 
 type Side = "center" | "right" | "left" | "bottom";
 
@@ -40,10 +41,8 @@ export function Modal({
   children,
 }: ModalProps) {
   const panelRef = React.useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = React.useState(false);
+  const mounted = useIsMounted();
   const titleId = React.useId();
-
-  React.useEffect(() => setMounted(true), []);
 
   React.useEffect(() => {
     if (!open) return;

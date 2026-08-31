@@ -4,8 +4,13 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { mergeLocalWishlistAction, toggleWishlistAction } from "@/app/actions/wishlist";
 import { useToast } from "@/components/ui/toast";
-
-const LOCAL_KEY = "amsah_wishlist";
+import {
+  clearLocalWishlist,
+  getLocalWishlist,
+  getServerWishlistSnapshot,
+  setLocalWishlist,
+  subscribeLocalWishlist,
+} from "@/lib/local-wishlist";
 
 type WishlistContextValue = {
   ids: Set<string>;
@@ -22,28 +27,9 @@ export function useWishlist() {
   return ctx;
 }
 
-function readLocal(): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(LOCAL_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeLocal(ids: string[]) {
-  try {
-    window.localStorage.setItem(LOCAL_KEY, JSON.stringify(ids.slice(0, 200)));
-  } catch {
-    // Storage can be unavailable (private mode); the wishlist simply won't persist.
-  }
-}
-
 /**
- * Signed-in customers get a database-backed wishlist. Guests get a
- * localStorage one, which is merged into their account on first sign-in.
+ * Signed-in customers get a database-backed wishlist; guests get one in
+ * localStorage, which is merged into their account the first time they sign in.
  */
 export function WishlistProvider({
   initialIds,
@@ -54,45 +40,57 @@ export function WishlistProvider({
   isAuthenticated: boolean;
   children: React.ReactNode;
 }) {
-  const [ids, setIds] = React.useState<Set<string>>(() => new Set(initialIds));
   const { toast } = useToast();
   const router = useRouter();
+
+  // Guest wishlist: read straight from the external store, no local copy.
+  const localIds = React.useSyncExternalStore(
+    subscribeLocalWishlist,
+    getLocalWishlist,
+    getServerWishlistSnapshot,
+  );
+
+  // Account wishlist: seeded from the server, then updated optimistically.
+  const [accountIds, setAccountIds] = React.useState<string[]>(initialIds);
+  const [lastServerIds, setLastServerIds] = React.useState(initialIds);
+  if (lastServerIds !== initialIds) {
+    setLastServerIds(initialIds);
+    setAccountIds(initialIds);
+  }
+
   const mergedRef = React.useRef(false);
 
+  // Fold any guest wishlist into the account, once per session. setState here
+  // happens in a promise callback, after the effect body has finished.
   React.useEffect(() => {
-    if (isAuthenticated) {
-      // Fold any guest wishlist into the account exactly once per session.
-      const local = readLocal();
-      if (local.length > 0 && !mergedRef.current) {
-        mergedRef.current = true;
-        void mergeLocalWishlistAction(local).then((result) => {
-          writeLocal([]);
-          if (result.merged > 0) {
-            setIds((current) => new Set([...current, ...local]));
-            router.refresh();
-          }
-        });
+    if (!isAuthenticated || mergedRef.current) return;
+    const local = getLocalWishlist();
+    if (local.length === 0) return;
+
+    mergedRef.current = true;
+    void mergeLocalWishlistAction(local).then((result) => {
+      clearLocalWishlist();
+      if (result.merged > 0) {
+        setAccountIds((current) => [...new Set([...current, ...local])]);
+        router.refresh();
       }
-      setIds(new Set(initialIds));
-    } else {
-      setIds(new Set(readLocal()));
-    }
-  }, [isAuthenticated, initialIds, router]);
+    });
+  }, [isAuthenticated, router]);
+
+  const ids = React.useMemo(
+    () => new Set(isAuthenticated ? accountIds : localIds),
+    [isAuthenticated, accountIds, localIds],
+  );
 
   const toggle = React.useCallback(
     async (productId: string, productName?: string) => {
       const wasActive = ids.has(productId);
 
-      // Optimistic flip so the heart responds immediately.
-      setIds((current) => {
-        const next = new Set(current);
-        if (wasActive) next.delete(productId);
-        else next.add(productId);
-        if (!isAuthenticated) writeLocal([...next]);
-        return next;
-      });
-
       if (!isAuthenticated) {
+        const next = wasActive
+          ? [...ids].filter((id) => id !== productId)
+          : [...ids, productId];
+        setLocalWishlist(next);
         toast({
           title: wasActive ? "Removed from wishlist" : "Saved to wishlist",
           description: "Sign in to keep your wishlist across devices.",
@@ -101,15 +99,16 @@ export function WishlistProvider({
         return;
       }
 
+      // Optimistic flip so the heart responds immediately.
+      setAccountIds((current) =>
+        wasActive ? current.filter((id) => id !== productId) : [...current, productId],
+      );
+
       const result = await toggleWishlistAction(productId);
       if (!result.ok) {
-        // Roll the optimistic change back.
-        setIds((current) => {
-          const next = new Set(current);
-          if (wasActive) next.add(productId);
-          else next.delete(productId);
-          return next;
-        });
+        setAccountIds((current) =>
+          wasActive ? [...current, productId] : current.filter((id) => id !== productId),
+        );
         toast({ title: result.message ?? "Could not update your wishlist.", tone: "error" });
         return;
       }

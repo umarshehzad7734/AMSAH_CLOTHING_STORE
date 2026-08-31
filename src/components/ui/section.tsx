@@ -42,7 +42,7 @@ export function SectionHeading({
       {href && (
         <Link
           href={href}
-          className="link-underline inline-flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-espresso"
+          className="link-underline inline-flex min-h-6 items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-espresso"
         >
           {linkLabel}
           <ArrowRight aria-hidden className="h-3.5 w-3.5" />

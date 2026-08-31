@@ -17,6 +17,7 @@ import {
   getSaleProducts,
 } from "@/server/products";
 import { siteConfig } from "@/config/site";
+import { OrganizationJsonLd } from "@/components/layout/structured-data";
 
 export const metadata: Metadata = {
   title: `${siteConfig.fullName} — Women, Girls, Boys & Kids`,
@@ -40,6 +41,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <OrganizationJsonLd />
       <Hero />
       <TrustBar />
 

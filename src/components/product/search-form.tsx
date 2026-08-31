@@ -9,7 +9,12 @@ export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
   const [term, setTerm] = React.useState(defaultValue);
   const router = useRouter();
 
-  React.useEffect(() => setTerm(defaultValue), [defaultValue]);
+  // Follow the prop when the page's search term changes.
+  const [lastDefault, setLastDefault] = React.useState(defaultValue);
+  if (lastDefault !== defaultValue) {
+    setLastDefault(defaultValue);
+    setTerm(defaultValue);
+  }
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();

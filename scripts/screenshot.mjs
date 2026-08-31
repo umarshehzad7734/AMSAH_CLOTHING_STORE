@@ -2,6 +2,7 @@
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const outDir = process.env.SHOT_DIR ?? "/tmp/shots";
 mkdirSync(outDir, { recursive: true });
 
@@ -27,7 +28,7 @@ for (const vp of viewports) {
   page.on("pageerror", (e) => errors.push(String(e)));
 
   for (const route of routes) {
-    const url = `http://localhost:3000${route}`;
+    const url = `${BASE}${route}`;
     await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
     // Trigger lazy images by scrolling the full page height.
     await page.evaluate(async () => {

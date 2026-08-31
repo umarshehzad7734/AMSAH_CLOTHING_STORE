@@ -39,7 +39,7 @@ export default function NotFound() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-[12px] uppercase tracking-[0.12em] text-charcoal transition-colors hover:text-espresso"
+                  className="inline-flex min-h-6 items-center py-1 text-[12px] uppercase tracking-[0.12em] text-charcoal transition-colors hover:text-espresso"
                 >
                   {item.label}
                 </Link>

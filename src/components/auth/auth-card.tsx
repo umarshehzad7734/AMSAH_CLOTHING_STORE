@@ -27,7 +27,7 @@ export function AuthCard({
 
 export function AuthLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="font-medium text-espresso underline underline-offset-2 hover:text-charcoal">
+    <Link href={href} className="inline-flex min-h-6 items-center font-medium text-espresso underline underline-offset-2 hover:text-charcoal">
       {children}
     </Link>
   );

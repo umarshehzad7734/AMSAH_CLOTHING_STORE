@@ -12,7 +12,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <Logo priority />
             <Link
               href="/shop"
-              className="text-[12px] font-medium uppercase tracking-[0.12em] text-charcoal transition-colors hover:text-espresso"
+              className="inline-flex min-h-6 items-center text-[12px] font-medium uppercase tracking-[0.12em] text-charcoal transition-colors hover:text-espresso"
             >
               Continue shopping
             </Link>
@@ -25,9 +25,19 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
         <footer className="border-t border-taupe py-5">
           <div className="container-amsah flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[12px] text-charcoal-light">
-            <Link href="/privacy-policy" className="hover:text-espresso">Privacy</Link>
-            <Link href="/terms" className="hover:text-espresso">Terms</Link>
-            <Link href="/contact" className="hover:text-espresso">Contact</Link>
+            {[
+              { href: "/privacy-policy", label: "Privacy" },
+              { href: "/terms", label: "Terms" },
+              { href: "/contact", label: "Contact" },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="inline-flex min-h-6 items-center py-1 hover:text-espresso"
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
         </footer>
       </div>

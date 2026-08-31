@@ -74,12 +74,16 @@ export function ProductPurchase({
     Math.min(selected?.stock ?? commerceConfig.maxQuantityPerItem, commerceConfig.maxQuantityPerItem),
   );
 
-  // Keep the quantity within what the newly selected variant actually has.
-  React.useEffect(() => {
-    setQuantity((q) => Math.min(q, maxQuantity));
-  }, [maxQuantity]);
-
-  React.useEffect(() => setError(null), [color, size]);
+  // Changing the selection re-derives the quantity cap and clears any earlier
+  // validation message. Both are adjusted during render rather than in an
+  // effect, so the panel never paints an out-of-range quantity first.
+  const selectionKey = `${color}|${size}`;
+  const [lastSelection, setLastSelection] = React.useState(selectionKey);
+  if (lastSelection !== selectionKey) {
+    setLastSelection(selectionKey);
+    setError(null);
+    if (quantity > maxQuantity) setQuantity(maxQuantity);
+  }
 
   const stockForSize = (candidate: string) =>
     variants.find((v) => v.color === color && v.size === candidate)?.stock ?? 0;
@@ -302,7 +306,7 @@ export function ProductPurchase({
           <button
             type="button"
             onClick={openDrawer}
-            className="w-full pt-1 text-center text-[12px] text-charcoal underline underline-offset-2 hover:text-espresso"
+            className="min-h-8 w-full pt-1 text-center text-[12px] text-charcoal underline underline-offset-2 hover:text-espresso"
           >
             View your bag
           </button>

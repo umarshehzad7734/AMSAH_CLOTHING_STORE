@@ -101,7 +101,7 @@ export function ProductCard({
         <h3 className="font-sans text-[14px] font-normal leading-snug">
           <Link
             href={`/products/${product.slug}`}
-            className="link-underline text-espresso transition-colors hover:text-charcoal"
+            className="link-underline inline-flex min-h-6 items-center text-espresso transition-colors hover:text-charcoal"
           >
             {product.name}
           </Link>

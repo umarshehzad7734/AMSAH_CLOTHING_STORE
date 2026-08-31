@@ -4,6 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { Check, Info, TriangleAlert, X, CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useIsMounted } from "@/lib/use-mounted";
 
 type ToastTone = "success" | "error" | "info" | "warning";
 type Toast = { id: number; title: string; description?: string; tone: ToastTone };
@@ -44,10 +45,8 @@ const iconColors: Record<ToastTone, string> = {
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = React.useState<Toast[]>([]);
-  const [mounted, setMounted] = React.useState(false);
+  const mounted = useIsMounted();
   const nextId = React.useRef(1);
-
-  React.useEffect(() => setMounted(true), []);
 
   const dismiss = React.useCallback((id: number) => {
     setToasts((current) => current.filter((t) => t.id !== id));

@@ -116,7 +116,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <Link
                   href={`/collections/${product.category.slug}`}
-                  className="text-[11px] uppercase tracking-[0.14em] text-charcoal-light hover:text-espresso"
+                  className="inline-flex min-h-6 items-center text-[11px] uppercase tracking-[0.14em] text-charcoal-light hover:text-espresso"
                 >
                   {product.category.name}
                 </Link>

@@ -44,9 +44,14 @@ export function CartProvider({
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const { toast } = useToast();
 
-  // Keep the client in step when a server render produces a newer cart
-  // (e.g. after checkout clears it, or after signing in merges a guest cart).
-  React.useEffect(() => setCart(initialCart), [initialCart]);
+  // Keep the client in step when a server render produces a newer cart (e.g.
+  // after checkout clears it, or after signing in merges a guest cart). Done
+  // during render so the stale cart is never painted.
+  const [lastServerCart, setLastServerCart] = React.useState(initialCart);
+  if (lastServerCart !== initialCart) {
+    setLastServerCart(initialCart);
+    setCart(initialCart);
+  }
 
   const openDrawer = React.useCallback(() => setDrawerOpen(true), []);
   const closeDrawer = React.useCallback(() => setDrawerOpen(false), []);

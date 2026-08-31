@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Heart } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { ProductGrid } from "@/components/product/product-grid";
@@ -26,9 +27,12 @@ export default async function WishlistPage() {
         <div className="container-amsah py-10 sm:py-14">
           <Alert tone="info" className="mb-8">
             Your wishlist is saved in this browser.{" "}
-            <a href="/login?redirectTo=/wishlist" className="underline underline-offset-2">
+            <Link
+              href="/login?redirectTo=/wishlist"
+              className="inline-flex min-h-6 items-center underline underline-offset-2"
+            >
               Sign in
-            </a>{" "}
+            </Link>{" "}
             to keep it across all your devices.
           </Alert>
           <GuestWishlist />

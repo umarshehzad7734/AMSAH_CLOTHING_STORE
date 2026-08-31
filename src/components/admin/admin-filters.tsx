@@ -24,9 +24,16 @@ export function AdminFilters({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [pending, startTransition] = React.useTransition();
-  const [term, setTerm] = React.useState(searchParams.get("q") ?? "");
+  const urlTerm = searchParams.get("q") ?? "";
+  const [term, setTerm] = React.useState(urlTerm);
 
-  React.useEffect(() => setTerm(searchParams.get("q") ?? ""), [searchParams]);
+  // Follow the URL when it changes (back button, cleared filters), without an
+  // effect that would render once with the stale value first.
+  const [lastUrlTerm, setLastUrlTerm] = React.useState(urlTerm);
+  if (lastUrlTerm !== urlTerm) {
+    setLastUrlTerm(urlTerm);
+    setTerm(urlTerm);
+  }
 
   const push = (mutate: (params: URLSearchParams) => void) => {
     const params = new URLSearchParams(searchParams.toString());

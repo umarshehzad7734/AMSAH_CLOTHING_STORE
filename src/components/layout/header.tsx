@@ -31,11 +31,15 @@ export function Header({ user }: { user: SessionUser | null }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close the mega menu whenever the route changes.
-  React.useEffect(() => {
+  // Close the menus whenever the route changes. Adjusting state during render
+  // (rather than in an effect) avoids a second render pass showing the old
+  // menu open on the new page.
+  const [lastPath, setLastPath] = React.useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
     setOpenDropdown(null);
     setMenuOpen(false);
-  }, [pathname]);
+  }
 
   // Keyboard shortcut: "/" focuses search, as on most storefronts.
   React.useEffect(() => {

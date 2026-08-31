@@ -1,36 +1,197 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AMSAH CLOTHING STORE
 
-## Getting Started
+A production-quality e-commerce platform for AMSAH — women's, girls', boys' and
+kids' clothing.
 
-First, run the development server:
+Built with Next.js 16 (App Router), TypeScript, Tailwind CSS v4, PostgreSQL and
+Prisma.
+
+---
+
+## Quick start
+
+You need **Node.js 20 or newer** and a **PostgreSQL database**.
 
 ```bash
+# 1. Install dependencies
+npm install
+
+# 2. Create your environment file
+cp .env.example .env
+#    Then open .env and set DATABASE_URL and AUTH_SECRET (see docs/SETUP.md)
+
+# 3. Create the database tables
+npm run db:migrate
+
+# 4. Load the dummy catalogue so you have something to look at
+npm run db:seed
+
+# 5. Start the site
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The seed script prints two sign-in accounts:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Role     | Email                     | Password        |
+| -------- | ------------------------- | --------------- |
+| Admin    | `admin@amsah.example`     | `Admin@12345`   |
+| Customer | `customer@amsah.example`  | `Customer@12345`|
 
-## Learn More
+The admin dashboard is at <http://localhost:3000/admin>.
 
-To learn more about Next.js, take a look at the following resources:
+**Change both passwords before this site goes anywhere near real customers.**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## What is real, and what still needs setting up
 
-## Deploy on Vercel
+This matters — nothing below is faked or mocked.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Fully working right now
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Browsing, categories, subcategories and collections
+- Product search by name, SKU, tags, category and colour
+- Filtering by category, size, colour, price band, availability and sale
+- Sorting by newest, price, popularity and featured
+- Product pages with image gallery, zoom, per-variant stock and validation
+- Shopping bag, including a guest bag that merges into the account on sign-in
+- Wishlist — in the browser for guests, in the database for signed-in customers
+- Registration, sign in, sign out, password reset flow, profile and address book
+- Checkout with server-side validation and server-recalculated totals
+- Discount codes: percentage or fixed, minimum order, cap, usage limit, expiry
+- **Cash on Delivery orders — completely functional, no setup required**
+- Order creation, stock decrement, order confirmation and order tracking
+- The full admin dashboard: analytics, products, categories, inventory, orders,
+  customers, coupons and messages
+
+### Needs your real details (no code changes — just environment variables)
+
+| Feature | What to provide |
+| --- | --- |
+| WhatsApp button | `NEXT_PUBLIC_WHATSAPP_NUMBER` |
+| Call button | `NEXT_PUBLIC_BUSINESS_PHONE` |
+| Email address | `NEXT_PUBLIC_BUSINESS_EMAIL` |
+| Social links | `NEXT_PUBLIC_INSTAGRAM_URL`, `_FACEBOOK_URL`, `_TIKTOK_URL` |
+| Bank transfer payment | `NEXT_PUBLIC_BANK_*` |
+
+Until these hold real values, the site **hides** the relevant button or link
+rather than showing an invented number. You can see exactly what is set and what
+is not at **Admin → Settings**.
+
+### Prepared, but not connected to a live service
+
+| Feature | Status |
+| --- | --- |
+| JazzCash | Integration points written; disabled until merchant credentials exist |
+| Easypaisa | Integration points written; disabled until merchant credentials exist |
+| Email delivery | No provider connected; password reset links are shown on screen |
+| SMS / WhatsApp notifications | Order data is ready; no messages are sent |
+| Image upload | Images are referenced by path from `public/products/` |
+
+These are **not** pretending to work. A disabled payment method does not appear
+at checkout, and no payment is ever marked paid without a verified
+server-to-server callback.
+
+---
+
+## Placeholder content
+
+Everything currently in the store is sample data, clearly marked as such:
+
+- **Logo** — `public/brand/amsah-logo.svg` is a placeholder wordmark. Replace
+  that file (keep the filename) and it updates across the whole site.
+- **Product and banner images** — generated SVG placeholders in
+  `public/products/` and `public/banners/`, each captioned "PLACEHOLDER IMAGE".
+- **Products** — 41 invented products in `scripts/catalog.mjs`. None of the
+  names, prices or descriptions represent real AMSAH inventory.
+- **Policy pages** — sensible default wording, marked with a notice at the top.
+
+---
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm run start` | Run the production build |
+| `npm run typecheck` | TypeScript check |
+| `npm run lint` | ESLint |
+| `npm run db:migrate` | Create/apply database migrations |
+| `npm run db:seed` | Load the dummy catalogue |
+| `npm run db:studio` | Browse the database in a GUI |
+| `npm run db:reset` | Wipe and rebuild the database (destroys all data) |
+
+### Development QA scripts
+
+With the site running, these drive a real browser against it:
+
+```bash
+node scripts/e2e-check.mjs      # browse, filter, search, add to bag
+node scripts/e2e-auth.mjs       # register, sign in, addresses, profile
+node scripts/e2e-checkout.mjs   # checkout, coupons, order, tracking
+node scripts/e2e-admin.mjs      # admin sign-in and every management screen
+node scripts/a11y-check.mjs     # responsive + accessibility sweep
+```
+
+Point them at a different server with `BASE_URL=http://localhost:3100`.
+
+---
+
+## Project structure
+
+```
+prisma/
+  schema.prisma          Database schema
+  seed.ts                Dummy data loader
+scripts/
+  catalog.mjs            The dummy product catalogue
+  generate-placeholders.mjs  Generates placeholder artwork
+  e2e-*.mjs, a11y-check.mjs  Browser QA scripts
+src/
+  app/
+    (shop)/              Storefront: home, shop, product, cart, checkout, account
+    (auth)/              Sign in, register, password reset
+    admin/               Admin dashboard (login sits outside the dashboard shell)
+    actions/             Server Actions — all writes go through these
+    api/                 Route handlers for search and wishlist lookups
+  components/
+    ui/                  Design system primitives
+    layout/              Header, footer, navigation, page furniture
+    product/             Product cards, gallery, filters, purchase panel
+    cart/, checkout/, account/, admin/, home/, providers/
+  config/                Site and navigation configuration
+  lib/                   Auth, Prisma client, validation, helpers
+  server/                Database queries, grouped by area
+  proxy.ts               Edge guard for /account and /admin
+```
+
+---
+
+## Security notes
+
+- Passwords are hashed with bcrypt (12 rounds) and never logged or echoed back.
+- Sessions are signed JWTs in HttpOnly, SameSite=Lax cookies.
+- **Prices, discounts, shipping and stock are always recalculated on the
+  server** when an order is placed. Nothing the browser says about money is
+  trusted.
+- Stock is decremented with a conditional update inside the order transaction,
+  so two shoppers cannot buy the same last item.
+- Every admin action re-checks the admin role against the database. The edge
+  guard only provides a fast redirect.
+- Order tracking requires both the order number and the checkout email.
+- All input is validated with Zod on the server, regardless of client checks.
+
+---
+
+## Next steps
+
+See **[docs/SETUP.md](docs/SETUP.md)** for step-by-step instructions on:
+
+- Filling in your business details
+- Replacing the logo, product images and policy text
+- Adding real products
+- Deploying to Vercel or Render
+- Connecting a payment gateway

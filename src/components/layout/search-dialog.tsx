@@ -26,26 +26,42 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   const [searched, setSearched] = React.useState(false);
   const router = useRouter();
 
-  React.useEffect(() => {
+  // Reset the dialog each time it is opened, during render rather than in an
+  // effect so the previous search is never briefly visible.
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (!open) {
       setTerm("");
       setResults([]);
       setSearched(false);
     }
-  }, [open]);
+  }
 
   // Debounced suggestions, with the in-flight request aborted on each keystroke.
-  React.useEffect(() => {
-    const trimmed = term.trim();
-    if (trimmed.length < 2) {
+  const trimmedTerm = term.trim();
+  const isSearchable = trimmedTerm.length >= 2;
+
+  // Clear stale results as soon as the term becomes too short to search.
+  const [lastSearchable, setLastSearchable] = React.useState(isSearchable);
+  if (lastSearchable !== isSearchable) {
+    setLastSearchable(isSearchable);
+    if (!isSearchable) {
       setResults([]);
       setSearched(false);
-      return;
     }
+  }
+
+  React.useEffect(() => {
+    const trimmed = term.trim();
+    if (trimmed.length < 2) return;
 
     const controller = new AbortController();
-    setLoading(true);
+    // The spinner is switched on inside the timer callback rather than in the
+    // effect body, so a keystroke does not force an extra render before the
+    // debounce has even elapsed.
     const timer = window.setTimeout(async () => {
+      setLoading(true);
       try {
         const response = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, {
           signal: controller.signal,

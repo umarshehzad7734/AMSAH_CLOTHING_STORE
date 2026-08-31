@@ -40,7 +40,10 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
     <nav aria-label="Breadcrumb">
       <ol className="flex flex-wrap items-center gap-1.5 text-[12px] text-charcoal">
         <li>
-          <Link href="/" className="transition-colors hover:text-espresso">
+          <Link
+            href="/"
+            className="inline-flex min-h-6 items-center px-0.5 transition-colors hover:text-espresso"
+          >
             Home
           </Link>
         </li>
@@ -48,7 +51,10 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
           <li key={`${item.label}-${index}`} className="flex items-center gap-1.5">
             <ChevronRight aria-hidden className="h-3 w-3 text-charcoal-light" />
             {item.href ? (
-              <Link href={item.href} className="transition-colors hover:text-espresso">
+              <Link
+                href={item.href}
+                className="inline-flex min-h-6 items-center px-0.5 transition-colors hover:text-espresso"
+              >
                 {item.label}
               </Link>
             ) : (

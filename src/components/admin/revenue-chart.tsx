@@ -7,7 +7,7 @@ import { formatPrice } from "@/lib/utils";
 export function RevenueChart({
   data,
 }: {
-  data: { date: string; revenue: number; orders: number }[];
+  data: { date: string; label: string; revenue: number; orders: number }[];
 }) {
   const max = Math.max(1, ...data.map((point) => point.revenue));
   const total = data.reduce((sum, point) => sum + point.revenue, 0);
@@ -31,7 +31,7 @@ export function RevenueChart({
                 style={{ height: `${height}%` }}
               />
               <span className="pointer-events-none absolute bottom-full mb-1.5 hidden whitespace-nowrap border border-taupe bg-white px-2 py-1 text-[11px] text-espresso shadow-[var(--shadow-soft)] group-hover:block">
-                {new Date(point.date).toLocaleDateString("en-PK", { day: "numeric", month: "short" })}
+                {point.label}
                 {" · "}
                 {formatPrice(point.revenue)}
                 {" · "}
@@ -43,8 +43,8 @@ export function RevenueChart({
       </div>
 
       <div className="mt-2 flex justify-between text-[11px] text-charcoal-light">
-        <span>{new Date(data[0]?.date ?? Date.now()).toLocaleDateString("en-PK", { day: "numeric", month: "short" })}</span>
-        <span>{new Date(data[data.length - 1]?.date ?? Date.now()).toLocaleDateString("en-PK", { day: "numeric", month: "short" })}</span>
+        <span>{data[0]?.label}</span>
+        <span>{data[data.length - 1]?.label}</span>
       </div>
     </div>
   );

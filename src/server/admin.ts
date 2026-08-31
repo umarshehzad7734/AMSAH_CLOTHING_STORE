@@ -95,7 +95,13 @@ export async function getRevenueSeries(days = 14) {
     }
   }
 
-  return [...buckets.entries()].map(([date, value]) => ({ date, ...value }));
+  // The label is formatted here rather than in the component: `new Date(...)`
+  // during render is impure, and the series is already server-side data.
+  return [...buckets.entries()].map(([date, value]) => ({
+    date,
+    label: new Date(date).toLocaleDateString("en-PK", { day: "numeric", month: "short" }),
+    ...value,
+  }));
 }
 
 export async function getRecentOrders(limit = 8) {

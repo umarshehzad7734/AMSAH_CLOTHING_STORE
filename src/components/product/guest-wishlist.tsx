@@ -19,13 +19,16 @@ export function GuestWishlist() {
 
   const key = [...ids].sort().join(",");
 
-  React.useEffect(() => {
-    let cancelled = false;
+  // An empty wishlist needs no request at all, so it resolves during render.
+  const [lastKey, setLastKey] = React.useState(key);
+  if (lastKey !== key) {
+    setLastKey(key);
+    if (!key) setProducts([]);
+  }
 
-    if (!key) {
-      setProducts([]);
-      return;
-    }
+  React.useEffect(() => {
+    if (!key) return;
+    let cancelled = false;
 
     (async () => {
       try {

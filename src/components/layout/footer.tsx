@@ -75,7 +75,7 @@ export function Footer() {
               <li>
                 <a
                   href={`tel:${siteConfig.contact.phone.replace(/\s/g, "")}`}
-                  className="flex items-start gap-2.5 transition-colors hover:text-ivory"
+                  className="flex min-h-6 items-start gap-2.5 py-0.5 transition-colors hover:text-ivory"
                 >
                   <Phone aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   {siteConfig.contact.phone}
@@ -86,7 +86,7 @@ export function Footer() {
               <li>
                 <a
                   href={`mailto:${siteConfig.contact.email}`}
-                  className="flex items-start gap-2.5 transition-colors hover:text-ivory"
+                  className="flex min-h-6 items-start gap-2.5 py-0.5 transition-colors hover:text-ivory"
                 >
                   <Mail aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   {siteConfig.contact.email}
@@ -112,11 +112,21 @@ export function Footer() {
       <div className="border-t border-ivory/12">
         <div className="container-amsah flex flex-col items-center justify-between gap-3 py-5 text-[12px] text-ivory/55 sm:flex-row">
           <p>© {new Date().getFullYear()} {siteConfig.fullName}. All rights reserved.</p>
-          <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-            <Link href="/privacy-policy" className="transition-colors hover:text-ivory">Privacy</Link>
-            <Link href="/terms" className="transition-colors hover:text-ivory">Terms</Link>
-            <Link href="/shipping-policy" className="transition-colors hover:text-ivory">Shipping</Link>
-            <Link href="/returns-policy" className="transition-colors hover:text-ivory">Returns</Link>
+          <p className="flex flex-wrap items-center justify-center gap-x-4">
+            {[
+              { href: "/privacy-policy", label: "Privacy" },
+              { href: "/terms", label: "Terms" },
+              { href: "/shipping-policy", label: "Shipping" },
+              { href: "/returns-policy", label: "Returns" },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="inline-flex min-h-6 items-center py-1 transition-colors hover:text-ivory"
+              >
+                {link.label}
+              </Link>
+            ))}
           </p>
         </div>
       </div>
@@ -133,7 +143,10 @@ function FooterColumn({ title, links }: { title: string; links: { label: string;
       <ul className="space-y-2.5">
         {links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="text-[13px] text-ivory/75 transition-colors hover:text-ivory">
+            <Link
+              href={link.href}
+              className="inline-flex min-h-6 items-center py-0.5 text-[13px] text-ivory/75 transition-colors hover:text-ivory"
+            >
               {link.label}
             </Link>
           </li>
