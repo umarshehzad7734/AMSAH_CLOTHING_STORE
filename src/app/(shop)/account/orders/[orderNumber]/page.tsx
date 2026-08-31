@@ -4,6 +4,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { getUserOrder } from "@/server/account";
 import { OrderDetail } from "@/components/account/order-detail";
+import { isCustomerCancellable } from "@/server/orders";
 
 export const metadata: Metadata = {
   title: "Order Details",
@@ -29,7 +30,7 @@ export default async function OrderDetailPage({
       >
         ← Back to orders
       </Link>
-      <OrderDetail order={order} />
+      <OrderDetail order={order} canCancel={isCustomerCancellable(order.status)} />
     </div>
   );
 }

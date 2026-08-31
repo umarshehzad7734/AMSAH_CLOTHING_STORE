@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check, Circle } from "lucide-react";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/account/order-status-badge";
+import { CancelOrder } from "@/components/account/cancel-order";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { formatDateTime, formatPrice } from "@/lib/utils";
@@ -55,7 +56,14 @@ const TRACK_LABELS: Record<string, string> = {
   DELIVERED: "Delivered",
 };
 
-export function OrderDetail({ order }: { order: OrderDetailData }) {
+export function OrderDetail({
+  order,
+  canCancel = false,
+}: {
+  order: OrderDetailData;
+  /** Shows the customer-facing cancel button. Never shown in the admin view. */
+  canCancel?: boolean;
+}) {
   const currentIndex = TRACK.indexOf(order.status);
   const isTerminal = order.status === "CANCELLED" || order.status === "RETURNED";
 
@@ -66,9 +74,10 @@ export function OrderDetail({ order }: { order: OrderDetailData }) {
           <h2 className="text-[22px]">Order {order.orderNumber}</h2>
           <p className="mt-1 text-[13px] text-charcoal">Placed {formatDateTime(order.createdAt)}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <OrderStatusBadge status={order.status} />
           {order.payment && <PaymentStatusBadge status={order.payment.status} />}
+          {canCancel && <CancelOrder orderNumber={order.orderNumber} />}
         </div>
       </div>
 

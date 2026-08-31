@@ -371,14 +371,39 @@ sitemap and social-sharing links point at the right place.
 
 | Feature | What is needed | Effort |
 | --- | --- | --- |
-| **Order confirmation emails** | An email provider — Resend, SendGrid or Postmark. Sign up, verify your domain, get an API key. | Small |
-| **Password reset emails** | Same provider. Currently the reset link is shown on screen instead of emailed. | Small |
-| **SMS / WhatsApp notifications** | A provider account (Twilio, or the WhatsApp Business API). | Medium |
+| **Order and password-reset emails** | A Resend account. Everything else is written — see below. | Two environment variables |
+| **SMS / WhatsApp notifications** | A provider account (Twilio, or the WhatsApp Business API). Message templates and trigger points already exist; only the delivery adapter is missing. | Medium |
 | **Image upload in the admin** | A file host — Cloudinary, UploadThing or AWS S3. | Medium |
 | **JazzCash / Easypaisa** | Approved merchant account (section 9). | Medium |
 
 None of these are pretending to work today. Where a feature is unavailable the
 interface says so plainly.
+
+### Turning on email
+
+**WHERE:** `.env`
+**WHAT:**
+
+```env
+RESEND_API_KEY="re_your_key_here"
+NOTIFICATION_FROM_EMAIL="AMSAH <orders@amsah.pk>"
+```
+
+**HOW:**
+
+1. Create a free account at <https://resend.com>.
+2. Add your domain and follow their DNS instructions to verify it. (You can
+   test with their sandbox sender first, but real customers need a verified
+   domain or the mail lands in spam.)
+3. Copy the API key into `RESEND_API_KEY`, put a verified sender address in
+   `NOTIFICATION_FROM_EMAIL`, and restart the site.
+
+*WHY that is all: the order confirmation, status update and password reset
+messages are already written and already fire at the right moments. They report
+"skipped" while no provider is set. Once these two variables exist they send,
+and the password reset link stops being shown on screen.*
+
+Check it worked at **Admin → Settings**, under "Customer notifications".
 
 ---
 

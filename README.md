@@ -67,6 +67,8 @@ This matters — nothing below is faked or mocked.
 - Discount codes: percentage or fixed, minimum order, cap, usage limit, expiry
 - **Cash on Delivery orders — completely functional, no setup required**
 - Order creation, stock decrement, order confirmation and order tracking
+- Customers can cancel their own order while it is still pending or confirmed,
+  which returns the items to stock
 - The full admin dashboard: analytics, products, categories, inventory, orders,
   customers, coupons, reviews and messages
 
@@ -90,8 +92,8 @@ is not at **Admin → Settings**.
 | --- | --- |
 | JazzCash | Integration points written; disabled until merchant credentials exist |
 | Easypaisa | Integration points written; disabled until merchant credentials exist |
-| Email delivery | No provider connected; password reset links are shown on screen |
-| SMS / WhatsApp notifications | Order data is ready; no messages are sent |
+| Email delivery | Templates, triggers and a Resend adapter are written. Set `RESEND_API_KEY` and `NOTIFICATION_FROM_EMAIL` and it starts sending. Until then password reset links are shown on screen. |
+| SMS / WhatsApp | Templates and triggers are written; only the delivery adapter is missing, which needs a provider account |
 | Image upload | Images are referenced by path from `public/products/` |
 
 These are **not** pretending to work. A disabled payment method does not appear
@@ -132,6 +134,7 @@ Everything currently in the store is sample data, clearly marked as such:
 | `npm run db:reset` | Wipe and rebuild the database (destroys all data) |
 | `npm run db:clear-limits` | Clear rate-limit windows (development only) |
 | `npm run qa` | Run every browser QA suite |
+| `npm run check:notifications` | Check notification templates and behaviour |
 
 ### Development QA scripts
 
@@ -151,6 +154,8 @@ node scripts/e2e-admin.mjs      # admin sign-in and every management screen
 node scripts/e2e-reviews.mjs    # writing, editing and moderating reviews
 node scripts/e2e-quickview.mjs  # the quick view modal
 node scripts/e2e-security.mjs   # order privacy and sign-in throttling
+node scripts/e2e-cancel.mjs     # customer order cancellation
+npm run check:notifications     # notification templates and honest-skip
 node scripts/a11y-check.mjs     # responsive + accessibility sweep
 ```
 

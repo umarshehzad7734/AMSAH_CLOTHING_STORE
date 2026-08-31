@@ -61,7 +61,7 @@ export function TrackOrderForm({ defaultOrderNumber = "" }: { defaultOrderNumber
 
       {state.ok && state.order && (
         <div className="border-t border-taupe pt-8">
-          <OrderDetail order={state.order} />
+          <OrderDetail order={state.order} canCancel={state.canCancel ?? false} />
         </div>
       )}
     </div>

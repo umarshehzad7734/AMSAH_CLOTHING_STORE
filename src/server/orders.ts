@@ -269,3 +269,10 @@ export async function restoreStockForOrder(orderId: string) {
 export const ORDER_STATUS_FLOW: OrderStatus[] = [
   "PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED",
 ];
+
+/** Statuses a customer may still cancel from — once packed, it is too late. */
+export const CUSTOMER_CANCELLABLE: OrderStatus[] = ["PENDING", "CONFIRMED"];
+
+export function isCustomerCancellable(status: OrderStatus): boolean {
+  return CUSTOMER_CANCELLABLE.includes(status);
+}
